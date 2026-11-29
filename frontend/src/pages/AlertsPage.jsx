@@ -186,14 +186,14 @@ export default function AlertsPage() {
               display: 'flex',
               alignItems: 'center',
               gap: '0.35rem',
-              background: isConnected ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
-              border: `1px solid ${isConnected ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)'}`,
-              borderRadius: '2rem',
-              padding: '0.2rem 0.6rem',
+              background: isConnected ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+              border: 'none',
+              borderRadius: '0.45rem',
+              padding: '0.25rem 0.65rem',
               fontSize: '0.6875rem',
               fontWeight: 700,
               color: isConnected ? '#10b981' : '#ef4444',
-              boxShadow: isConnected ? '0 0 8px rgba(16, 185, 129, 0.15)' : 'none'
+              boxShadow: isConnected ? '0 0 8px rgba(16, 185, 129, 0.12)' : 'none'
             }}>
               <span className={isConnected ? "pulse" : ""} style={{
                 width: 6, height: 6, borderRadius: '50%',
@@ -210,12 +210,22 @@ export default function AlertsPage() {
       <div className="page-body fade-in">
 
         {/* Filter Bar */}
-        <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '0.875rem', padding: '0.6rem 1rem', boxShadow: '0 1px 4px rgba(0,0,0,0.04)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#0369a1', fontWeight: 700, fontSize: '0.8125rem', flexShrink: 0, marginRight: '0.25rem' }}>
-            <MapPin size={14} color="#0369a1" />
-            <span>Filter</span>
+        <div style={{ background: '#fff', border: 'none', borderRadius: '0.875rem', padding: '0.65rem 1rem', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.05)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexShrink: 0, marginRight: '0.25rem' }}>
+            <div style={{
+              width: 34, height: 34, borderRadius: '0.625rem',
+              background: 'linear-gradient(135deg, #023e8a, #0077b6)',
+              boxShadow: '0 4px 10px rgba(2, 62, 138, 0.2)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+            }}>
+              <MapPin size={17} color="#ffffff" />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
+              <span style={{ whiteSpace: 'nowrap', fontSize: '0.875rem', fontWeight: 800, color: '#023e8a', letterSpacing: '-0.01em' }}>Filter</span>
+              <span style={{ whiteSpace: 'nowrap', fontSize: '0.6875rem', fontWeight: 600, color: '#64748b' }}>Status &amp; Wilayah</span>
+            </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '0.4rem', padding: '0.25rem 0.6rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', background: '#f8fafc', border: 'none', borderRadius: '0.45rem', padding: '0.3rem 0.65rem' }}>
             <span style={{ fontSize: '0.6875rem', fontWeight: 600, color: '#64748b' }}>Prioritas:</span>
             <select value={selectedPriority} onChange={e => setSelectedPriority(e.target.value)} style={{ border: 'none', background: 'transparent', outline: 'none', fontWeight: 600, color: '#0f172a', fontSize: '0.8125rem', cursor: 'pointer' }}>
               <option value="alerts_only">Peringatan Aktif (Bahaya & Waspada)</option>
@@ -227,12 +237,12 @@ export default function AlertsPage() {
           </div>
 
           {userRole === 'operator' ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#e0f2fe', border: '1px solid #bae6fd', borderRadius: '0.4rem', padding: '0.25rem 0.6rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', background: '#e0f2fe', border: 'none', borderRadius: '0.45rem', padding: '0.3rem 0.65rem' }}>
               <span style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#0369a1' }}>Wilayah Kerja:</span>
               <span style={{ fontSize: '0.8125rem', fontWeight: 800, color: '#0369a1' }}>{userWilayah}</span>
             </div>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '0.4rem', padding: '0.25rem 0.6rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', background: '#f8fafc', border: 'none', borderRadius: '0.45rem', padding: '0.3rem 0.65rem' }}>
               <span style={{ fontSize: '0.6875rem', fontWeight: 600, color: '#64748b' }}>Wilayah:</span>
               <select 
                 value={selectedWilayah} 
@@ -257,7 +267,7 @@ export default function AlertsPage() {
               </select>
             </div>
           )}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#0369a1', border: '1px solid #0369a1', borderRadius: '0.4rem', padding: '0.25rem 0.6rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', background: 'linear-gradient(135deg, #023e8a, #0077b6)', border: 'none', borderRadius: '0.45rem', padding: '0.3rem 0.65rem', boxShadow: '0 2px 8px rgba(2, 62, 138, 0.22)' }}>
             <span style={{ fontSize: '0.6875rem', fontWeight: 600, color: 'rgba(255,255,255,0.8)' }}>Sensor:</span>
             <select value={selectedSensorId} onChange={e => setSelectedSensorId(e.target.value)} style={{ border: 'none', background: 'transparent', color: '#fff', outline: 'none', fontWeight: 600, fontSize: '0.8125rem', cursor: 'pointer' }}>
               <option value="all" style={{ color: '#0f172a' }}>Semua ({activeSensors.length})</option>

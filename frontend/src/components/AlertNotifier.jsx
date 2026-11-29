@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
 import api, { getSandboxState } from '../api';
+import warningSound from '../assets/warning.mp3';
 
 export const AlertContext = createContext();
 
@@ -17,33 +18,51 @@ function getAudioCtx() {
   return sharedAudioCtx;
 }
 
-// Synthesize crisp marine alert tone via Web Audio API (no external mp3 required)
+let activeWarningAudio = null;
+
+function stopAlertTone() {
+  if (activeWarningAudio) {
+    activeWarningAudio.pause();
+    activeWarningAudio.currentTime = 0;
+    activeWarningAudio = null;
+  }
+}
+
+// Play warning.mp3 for 'bahaya', soft chime for 'waspada', and gentle recovery chime for 'normal'
 function playAlertTone(level = 'bahaya') {
   try {
+    if (level === 'bahaya') {
+      stopAlertTone();
+      const audio = new Audio(warningSound);
+      audio.volume = 0.75;
+      activeWarningAudio = audio;
+      audio.play().catch(() => {});
+      return;
+    }
+
     const ctx = getAudioCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    const playBeep = (freq, startOffset, duration, vol = 0.16) => {
+    const playNote = (freq, offset, dur, vol) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = level === 'bahaya' ? 'sawtooth' : 'sine';
-      osc.frequency.setValueAtTime(freq, now + startOffset);
-      gain.gain.setValueAtTime(0.001, now + startOffset);
-      gain.gain.exponentialRampToValueAtTime(vol, now + startOffset + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + offset);
+      gain.gain.setValueAtTime(0.001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(vol, now + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(now + startOffset);
-      osc.stop(now + startOffset + duration + 0.02);
+      osc.start(now + offset);
+      osc.stop(now + offset + dur + 0.02);
     };
 
-    if (level === 'bahaya') {
-      playBeep(880, 0, 0.16, 0.15);
-      playBeep(660, 0.2, 0.16, 0.15);
-      playBeep(880, 0.4, 0.22, 0.18);
+    if (level === 'normal') {
+      playNote(523, 0, 0.12, 0.07);
+      playNote(659, 0.1, 0.16, 0.08);
     } else {
-      playBeep(587, 0, 0.18, 0.11);
+      playNote(587, 0, 0.18, 0.11);
     }
   } catch {
     // Ignore autoplay restrictions before user interaction
@@ -65,7 +84,9 @@ export const AlertProvider = ({ children }) => {
       const next = !prev;
       isMutedRef.current = next;
       localStorage.setItem('ocean_alarm_muted', String(next));
-      if (!next) {
+      if (next) {
+        stopAlertTone();
+      } else {
         playAlertTone('waspada');
       }
       return next;
@@ -208,11 +229,30 @@ export const AlertProvider = ({ children }) => {
         .catch(() => {});
     }, 10000);
 
+    const prevSbInit = getSandboxState();
+    let prevAnomaly = prevSbInit.active_anomaly || 'normal';
+    let prevDrain = Boolean(prevSbInit.drain_battery);
+
     const onSandboxUpdate = () => {
       const sb = getSandboxState();
-      if (sb.active_anomaly !== 'normal' && !isMutedRef.current) {
-        playAlertTone('bahaya');
+      const nextAnomaly = sb.active_anomaly || 'normal';
+      const nextDrain = Boolean(sb.drain_battery);
+
+      if (!isMutedRef.current) {
+        if (nextAnomaly !== 'normal' && nextAnomaly !== prevAnomaly) {
+          playAlertTone('bahaya');
+        } else if (nextAnomaly === 'normal' && prevAnomaly !== 'normal') {
+          stopAlertTone();
+          playAlertTone('normal');
+        } else if (nextDrain && !prevDrain) {
+          playAlertTone('waspada');
+        }
+      } else if (nextAnomaly === 'normal') {
+        stopAlertTone();
       }
+
+      prevAnomaly = nextAnomaly;
+      prevDrain = nextDrain;
       fetchAlerts();
     };
     const unlockAudio = () => { getAudioCtx(); };

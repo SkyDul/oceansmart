@@ -1,8 +1,9 @@
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Map, Activity, Fish,
-  AlertTriangle, Globe, Settings, LogOut, Anchor, Volume2, VolumeX
+  AlertTriangle, Globe, Settings, LogOut, Volume2, VolumeX, FileWarning
 } from 'lucide-react';
+import logoOceanSmart from '../assets/logo-oceansmart.png';
 import { useState } from 'react';
 import { useAlert } from './AlertNotifier';
 
@@ -13,6 +14,7 @@ const navItemsAll = [
   { path: '/monitoring', label: 'Monitoring', icon: Activity },
   { path: '/biota', label: 'Biota Laut', icon: Fish },
   { path: '/alerts', label: 'Peringatan', icon: AlertTriangle, hasBadge: true },
+  { path: '/reports', label: 'Laporan Warga', icon: FileWarning },
 ];
 
 const operatorItems = [
@@ -43,7 +45,9 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <div className="sidebar-brand-icon"><Anchor size={22} /></div>
+        <div className="sidebar-brand-icon" style={{ background: 'transparent', padding: 0, width: 44, height: 44, flexShrink: 0 }}>
+          <img src={logoOceanSmart} alt="OceanSmart Logo" style={{ width: 44, height: 44, objectFit: 'contain' }} />
+        </div>
         <div className="sidebar-text-group">
           <h1>OceanSmart</h1>
           <span>Marine Intelligence</span>

@@ -13,6 +13,7 @@ const MapPage = lazy(() => import('./pages/MapPage'));
 const MonitoringPage = lazy(() => import('./pages/MonitoringPage'));
 const BiotaPage = lazy(() => import('./pages/BiotaPage'));
 const AlertsPage = lazy(() => import('./pages/AlertsPage'));
+const ReportsPage = lazy(() => import('./pages/ReportsPage'));
 const DigitalTwinPage = lazy(() => import('./pages/DigitalTwinPage'));
 const SimulatorPage = lazy(() => import('./pages/SimulatorPage'));
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -115,6 +116,7 @@ function App() {
           <Route path="/monitoring/:sensorId" element={isAuthenticated ? <ProtectedLayout><MonitoringPage /></ProtectedLayout> : <Navigate to="/login" />} />
           <Route path="/biota" element={isAuthenticated ? <ProtectedLayout><BiotaPage /></ProtectedLayout> : <Navigate to="/login" />} />
           <Route path="/alerts" element={isAuthenticated ? <ProtectedLayout><AlertsPage /></ProtectedLayout> : <Navigate to="/login" />} />
+          <Route path="/reports" element={isAuthenticated ? <ProtectedLayout><ReportsPage /></ProtectedLayout> : <Navigate to="/login" />} />
           <Route path="/profile" element={isAuthenticated ? <ProtectedLayout><ProfilePage /></ProtectedLayout> : <Navigate to="/login" />} />
           <Route path="/simulator" element={isAuthenticated ? <ProtectedLayout><SimulatorPage /></ProtectedLayout> : <Navigate to="/login" />} />
           {/* Operator-Only Routes */}

@@ -218,6 +218,344 @@ ZONES_DATA = [
             ]]
         }
     },
+    # ── Sukabumi / Pelabuhan Ratu ──
+    {
+        "name": "Zona Inti Teluk Pelabuhan Ratu",
+        "zone_type": "inti",
+        "description": "Zona lindung inti ekosistem terumbu dan biota pelagis Teluk Pelabuhan Ratu.",
+        "color": "#dc2626",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [106.525, -6.965], [106.565, -6.965], [106.570, -6.995],
+                [106.530, -6.995], [106.525, -6.965]
+            ]]
+        }
+    },
+    {
+        "name": "Zona Pemanfaatan Terbatas Karang Hawu",
+        "zone_type": "pemanfaatan_terbatas",
+        "description": "Area pemantauan pesisir dan ekowisata terbatas Karang Hawu, Sukabumi.",
+        "color": "#eab308",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [106.430, -6.935], [106.470, -6.935], [106.475, -6.965],
+                [106.435, -6.965], [106.430, -6.935]
+            ]]
+        }
+    },
+    # ── Indramayu ──
+    {
+        "name": "Zona Rehabilitasi Mangrove Karangsong",
+        "zone_type": "rehabilitasi",
+        "description": "Kawasan restorasi mangrove dan perlindungan abrasi pantai Karangsong, Indramayu.",
+        "color": "#16a34a",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [108.340, -6.315], [108.380, -6.315], [108.385, -6.345],
+                [108.345, -6.345], [108.340, -6.315]
+            ]]
+        }
+    },
+    {
+        "name": "Zona Pemanfaatan Umum Tirta Maya",
+        "zone_type": "pemanfaatan_umum",
+        "description": "Zona perikanan tangkap tradisional dan wisata pesisir Tirta Maya.",
+        "color": "#2563eb",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [108.400, -6.365], [108.440, -6.365], [108.445, -6.395],
+                [108.405, -6.395], [108.400, -6.365]
+            ]]
+        }
+    },
+    # ── Cirebon ──
+    {
+        "name": "Zona Rehabilitasi Pesisir Kejawanan",
+        "zone_type": "rehabilitasi",
+        "description": "Zona pemulihan kualitas perairan muara dan ekosistem pesisir Kejawanan, Cirebon.",
+        "color": "#16a34a",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [108.535, -6.715], [108.585, -6.715], [108.590, -6.760],
+                [108.540, -6.760], [108.535, -6.715]
+            ]]
+        }
+    },
+    # ── Karawang & Subang ──
+    {
+        "name": "Zona Pemanfaatan Terbatas Tanjung Pakis",
+        "zone_type": "pemanfaatan_terbatas",
+        "description": "Kawasan penyangga ekosistem mangrove dan perikanan berkelanjutan Karawang.",
+        "color": "#eab308",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [107.140, -5.945], [107.180, -5.945], [107.185, -5.975],
+                [107.145, -5.975], [107.140, -5.945]
+            ]]
+        }
+    },
+    {
+        "name": "Zona Pemanfaatan Umum Pondok Bali",
+        "zone_type": "pemanfaatan_umum",
+        "description": "Area aktivitas nelayan pesisir dan pemantauan kualitas air Subang.",
+        "color": "#2563eb",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [107.800, -6.195], [107.840, -6.195], [107.845, -6.225],
+                [107.805, -6.225], [107.800, -6.195]
+            ]]
+        }
+    },
+    # ── Parangtritis (DIY) ──
+    {
+        "name": "Zona Pemanfaatan Umum Parangtritis",
+        "zone_type": "pemanfaatan_umum",
+        "description": "Zona pengawasan gelombang tinggi dan aktivitas pesisir selatan Parangtritis.",
+        "color": "#2563eb",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [110.310, -8.010], [110.355, -8.010], [110.360, -8.040],
+                [110.315, -8.040], [110.310, -8.010]
+            ]]
+        }
+    },
+    {
+        "name": "Zona Pemanfaatan Terbatas Laguna Depok",
+        "zone_type": "pemanfaatan_terbatas",
+        "description": "Area konservasi estuari dan penelitian biota pesisir Bantul.",
+        "color": "#eab308",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [110.270, -7.975], [110.305, -7.975], [110.310, -8.005],
+                [110.275, -8.005], [110.270, -7.975]
+            ]]
+        }
+    },
+    # ── Karimunjawa (Jateng) ──
+    {
+        "name": "Zona Inti Taman Nasional Karimunjawa",
+        "zone_type": "inti",
+        "description": "Kawasan perlindungan mutlak terumbu karang dan pemijahan ikan Taman Nasional Karimunjawa.",
+        "color": "#dc2626",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [110.415, -5.845], [110.460, -5.845], [110.465, -5.885],
+                [110.420, -5.885], [110.415, -5.845]
+            ]]
+        }
+    },
+    {
+        "name": "Zona Pemanfaatan Terbatas Menjangan",
+        "zone_type": "pemanfaatan_terbatas",
+        "description": "Area wisata bahari ramah lingkungan di perairan Pulau Menjangan, Karimunjawa.",
+        "color": "#eab308",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [110.460, -5.805], [110.500, -5.805], [110.505, -5.840],
+                [110.465, -5.840], [110.460, -5.805]
+            ]]
+        }
+    },
+    # ── Bali: Nusa Penida & Buleleng ──
+    {
+        "name": "Zona Inti Manta Point Nusa Penida",
+        "zone_type": "inti",
+        "description": "Habitat kritis Pari Manta dan terumbu karang perairan Nusa Penida.",
+        "color": "#dc2626",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [115.465, -8.725], [115.510, -8.725], [115.515, -8.765],
+                [115.470, -8.765], [115.465, -8.725]
+            ]]
+        }
+    },
+    {
+        "name": "Zona Pemanfaatan Terbatas Crystal Bay",
+        "zone_type": "pemanfaatan_terbatas",
+        "description": "Area penyelaman terkendali dan pemantauan Mola-mola di Nusa Penida.",
+        "color": "#eab308",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [115.440, -8.705], [115.480, -8.705], [115.485, -8.735],
+                [115.445, -8.735], [115.440, -8.705]
+            ]]
+        }
+    },
+    {
+        "name": "Zona Pemanfaatan Terbatas Taman Laut Lovina",
+        "zone_type": "pemanfaatan_terbatas",
+        "description": "Zona perlindungan jalur lumba-lumba dan ekowisata bahari Buleleng.",
+        "color": "#eab308",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [115.000, -8.145], [115.045, -8.145], [115.050, -8.180],
+                [115.005, -8.180], [115.000, -8.145]
+            ]]
+        }
+    },
+    # ── Banyuwangi (Jatim) ──
+    {
+        "name": "Zona Inti Taman Nasional Alas Purwo",
+        "zone_type": "inti",
+        "description": "Kawasan lindung pantai peneluran penyu dan terumbu selatan Banyuwangi.",
+        "color": "#dc2626",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [114.335, -8.680], [114.385, -8.680], [114.390, -8.720],
+                [114.340, -8.720], [114.335, -8.680]
+            ]]
+        }
+    },
+    {
+        "name": "Zona Pemanfaatan Terbatas Selat Bali",
+        "zone_type": "pemanfaatan_terbatas",
+        "description": "Zona pengawasan arus lintas Selat Bali dan perikanan berkelanjutan.",
+        "color": "#eab308",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [114.375, -8.380], [114.420, -8.380], [114.425, -8.420],
+                [114.380, -8.420], [114.375, -8.380]
+            ]]
+        }
+    },
+    # ── Wakatobi (Sultra) ──
+    {
+        "name": "Zona Inti Taman Nasional Wakatobi",
+        "zone_type": "inti",
+        "description": "Segitiga terumbu karang dunia dengan keanekaragaman hayati laut tertinggi.",
+        "color": "#dc2626",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [123.555, -5.330], [123.605, -5.330], [123.610, -5.375],
+                [123.560, -5.375], [123.555, -5.330]
+            ]]
+        }
+    },
+    {
+        "name": "Zona Pemanfaatan Terbatas Wangi-Wangi",
+        "zone_type": "pemanfaatan_terbatas",
+        "description": "Area riset kelautan dan ekowisata terumbu Pulau Wangi-Wangi, Wakatobi.",
+        "color": "#eab308",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [123.520, -5.300], [123.565, -5.300], [123.570, -5.340],
+                [123.525, -5.340], [123.520, -5.300]
+            ]]
+        }
+    },
+    # ── Bunaken (Sulut) ──
+    {
+        "name": "Zona Inti Taman Laut Bunaken",
+        "zone_type": "inti",
+        "description": "Dinding karang vertikal dan habitat megafauna laut Taman Nasional Bunaken.",
+        "color": "#dc2626",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [124.725, 1.600], [124.775, 1.600], [124.780, 1.640],
+                [124.730, 1.640], [124.725, 1.600]
+            ]]
+        }
+    },
+    {
+        "name": "Zona Pemanfaatan Terbatas Manado Tua",
+        "zone_type": "pemanfaatan_terbatas",
+        "description": "Zona penyangga wisata selam berkelanjutan perairan Pulau Manado Tua.",
+        "color": "#eab308",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [124.670, 1.560], [124.715, 1.560], [124.720, 1.600],
+                [124.675, 1.600], [124.670, 1.560]
+            ]]
+        }
+    },
+    # ── Komodo / Manggarai Barat (NTT) ──
+    {
+        "name": "Zona Inti Taman Nasional Komodo",
+        "zone_type": "inti",
+        "description": "Area lindung perairan arus kuat dan terumbu karang Taman Nasional Komodo.",
+        "color": "#dc2626",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [119.425, -8.510], [119.475, -8.510], [119.480, -8.555],
+                [119.430, -8.555], [119.425, -8.510]
+            ]]
+        }
+    },
+    {
+        "name": "Zona Pemanfaatan Terbatas Pink Beach",
+        "zone_type": "pemanfaatan_terbatas",
+        "description": "Kawasan wisata bahari terbatas dan perlindungan karang merah Pink Beach.",
+        "color": "#eab308",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [119.480, -8.560], [119.525, -8.560], [119.530, -8.600],
+                [119.485, -8.600], [119.480, -8.560]
+            ]]
+        }
+    },
+    # ── Raja Ampat (Papua Barat Daya) ──
+    {
+        "name": "Zona Inti Kepulauan Raja Ampat",
+        "zone_type": "inti",
+        "description": "Pusat keanekaragaman karang dan ikan karang terkaya di dunia, Raja Ampat.",
+        "color": "#dc2626",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [130.495, -0.255], [130.545, -0.255], [130.550, -0.205],
+                [130.500, -0.205], [130.495, -0.255]
+            ]]
+        }
+    },
+    {
+        "name": "Zona Pemanfaatan Terbatas Wayag",
+        "zone_type": "pemanfaatan_terbatas",
+        "description": "Area konservasi laguna karst dan pengawasan pariwisata Wayag, Raja Ampat.",
+        "color": "#eab308",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [129.995, 0.165], [130.045, 0.165], [130.050, 0.215],
+                [130.000, 0.215], [129.995, 0.165]
+            ]]
+        }
+    },
+    # ── Maluku Tengah ──
+    {
+        "name": "Zona Rehabilitasi Taman Nasional Manusela",
+        "zone_type": "rehabilitasi",
+        "description": "Area pemulihan terumbu pesisir dan ekosistem lamun perairan Maluku Tengah.",
+        "color": "#16a34a",
+        "geojson": {
+            "type": "Polygon",
+            "coordinates": [[
+                [129.555, -2.975], [129.605, -2.975], [129.610, -2.925],
+                [129.560, -2.925], [129.555, -2.975]
+            ]]
+        }
+    },
 ]
 
 
@@ -646,3 +984,18 @@ def upsert_operators(db: Session):
         print(f"  [OK] {added} akun operator demo ditambahkan")
     else:
         print("  [OK] Semua akun operator sudah ada")
+
+
+def upsert_new_zones(db: Session):
+    """Insert missing conservation zones from ZONES_DATA. Safe to run every startup."""
+    from app.models import ConservationZone
+    added = 0
+    for z in ZONES_DATA:
+        if not db.query(ConservationZone).filter(ConservationZone.name == z["name"]).first():
+            db.add(ConservationZone(**z))
+            added += 1
+    if added > 0:
+        db.commit()
+        print(f"  [OK] {added} zona konservasi ditambahkan")
+    else:
+        print("  [OK] Semua zona konservasi sudah lengkap")

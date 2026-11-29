@@ -1,5 +1,5 @@
 import { useState, useEffect, Fragment } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, Polygon, CircleMarker, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Polygon, useMap } from 'react-leaflet';
 import { useNavigate } from 'react-router-dom';
 import { MapPin, Layers, Info, Search, Shield, Activity, ArrowRight, Radio, Compass, Plus, Trash2, X } from 'lucide-react';
 import L from 'leaflet';
@@ -187,7 +187,7 @@ export default function MapPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           {/* Dropdown Wilayah (hanya untuk Admin & Pengguna) / Badge untuk Operator */}
           {userRole === 'operator' ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', background: '#e0f2fe', border: '1px solid #bae6fd', borderRadius: '2rem', padding: '0.35rem 0.85rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', background: '#e0f2fe', border: 'none', borderRadius: '0.45rem', padding: '0.35rem 0.75rem' }}>
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#0369a1' }}>Wilayah Kerja:</span>
               <span style={{ fontSize: '0.8125rem', fontWeight: 800, color: '#0369a1' }}>{userWilayah}</span>
             </div>
@@ -197,10 +197,10 @@ export default function MapPage() {
               alignItems: 'center',
               gap: '0.45rem',
               background: '#f8fafc',
-              border: '1.5px solid #bae6fd',
-              borderRadius: '0.75rem',
+              border: 'none',
+              borderRadius: '0.5rem',
               padding: '0.4rem 0.85rem',
-              boxShadow: '0 2px 6px rgba(2, 132, 199, 0.08)',
+              boxShadow: '0 2px 6px rgba(15, 23, 42, 0.05)',
               transition: 'all 0.2s ease'
             }}>
               <MapPin size={15} color="#0284c7" style={{ flexShrink: 0 }} />
@@ -238,7 +238,7 @@ export default function MapPage() {
           )}
 
           {/* Layer Controls */}
-        <div style={{ display: 'flex', gap: '0.5rem', background: '#f1f5f9', padding: '0.25rem', borderRadius: '0.75rem', border: '1px solid #cbd5e1' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', background: '#f1f5f9', padding: '0.25rem', borderRadius: '0.625rem', border: 'none' }}>
           <button
             onClick={() => setShowZones(!showZones)}
             style={{
@@ -287,7 +287,7 @@ export default function MapPage() {
       <div style={{ flex: 1, padding: '1rem', overflow: 'hidden', display: 'flex', gap: '1.25rem' }}>
         
         {/* 1. Left Map Canvas Card */}
-        <div style={{ flex: 1, height: '100%', borderRadius: '1rem', overflow: 'hidden', border: '1px solid #cbd5e1', background: '#ffffff', boxShadow: '0 4px 16px rgba(0,0,0,0.03)', position: 'relative' }}>
+        <div style={{ flex: 1, height: '100%', borderRadius: '1rem', overflow: 'hidden', border: 'none', background: '#ffffff', boxShadow: '0 4px 20px rgba(15, 23, 42, 0.06)', position: 'relative' }}>
           <MapContainer center={center} zoom={13} style={{ height: '100%', width: '100%' }}>
             <TileLayer
               url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -331,35 +331,51 @@ export default function MapPage() {
               );
             })}
 
-            {/* Sensors Markers */}
+            {/* Pro Hybrid Marine IoT Beacon Markers (Circle for Normal/Sedang, Warning Triangle for Buruk/Kritis) */}
             {sensors.map(sensor => {
               const health = healthData.find(h => h.sensor_id === sensor.sensor_id);
-              const idx = sensor.latest_reading?.health_index ?? health?.health_index ?? 0;
+              const idx = Math.round(sensor.latest_reading?.health_index ?? health?.health_index ?? 0);
               const color = getHealthColor(idx);
               const isAlertLevel = idx < 70;
-              const pulseIcon = isAlertLevel
-                ? L.divIcon({
-                    className: 'map-radar-icon',
-                    html: `<span class="map-radar-pulse" style="border-color: ${color}; background: ${color}33;"></span>`,
-                    iconSize: [44, 44],
-                    iconAnchor: [22, 22],
-                  })
-                : null;
+              const isCriticalShape = idx < 50; // Buruk (30-49) & Kritis (<30) -> Segitiga Warning Merah
+              const triangleColor = '#dc2626';
+              const markerHtml = isCriticalShape
+                ? `
+                  <div style="position:relative;width:46px;height:46px;display:flex;align-items:center;justify-content:center;pointer-events:auto;">
+                    <span class="map-radar-pulse" style="position:absolute;inset:0;border-color:${triangleColor};background:${triangleColor}33;"></span>
+                    <svg viewBox="0 0 36 34" width="34" height="32" style="position:relative;z-index:2;filter:drop-shadow(0 4px 10px ${triangleColor}99) drop-shadow(0 2px 4px rgba(15,23,42,0.35));">
+                      <path d="M18 2.5 L34 30.5 Q35 32.5 32.5 32.5 L3.5 32.5 Q1 32.5 2 30.5 Z" fill="${triangleColor}" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+                      <text x="18" y="25.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900" font-family="Inter,system-ui,sans-serif">!</text>
+                    </svg>
+                  </div>
+                `
+                : `
+                  <div style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;pointer-events:auto;">
+                    ${isAlertLevel ? `<span class="map-radar-pulse" style="position:absolute;inset:0;border-color:${color};background:${color}30;"></span>` : ''}
+                    <div style="
+                      position:relative;z-index:2;
+                      width:30px;height:30px;border-radius:50%;
+                      background:${color};
+                      border:2.5px solid #ffffff;
+                      box-shadow:0 4px 12px ${color}88, 0 2px 6px rgba(15,23,42,0.25);
+                      display:flex;align-items:center;justify-content:center;
+                      color:#ffffff;font-size:10px;font-weight:800;letter-spacing:-0.02em;
+                      font-family:Inter,system-ui,sans-serif;
+                    ">${idx}</div>
+                  </div>
+                `;
+              const beaconIcon = L.divIcon({
+                className: 'map-radar-icon',
+                html: markerHtml,
+                iconSize: isCriticalShape ? [46, 46] : [44, 44],
+                iconAnchor: isCriticalShape ? [23, 25] : [22, 22],
+              });
 
               return showHealth ? (
-                <Fragment key={sensor.sensor_id}>
-                  {pulseIcon && (
-                    <Marker position={[sensor.lat, sensor.lng]} icon={pulseIcon} interactive={false} />
-                  )}
-                  <CircleMarker
-                    center={[sensor.lat, sensor.lng]}
-                    radius={13}
-                  pathOptions={{
-                    color: color,
-                    fillColor: color,
-                    fillOpacity: 0.7,
-                    weight: 2,
-                  }}
+                <Marker
+                  key={`${sensor.sensor_id}-${idx}-${color}`}
+                  position={[sensor.lat, sensor.lng]}
+                  icon={beaconIcon}
                 >
                   <Popup>
                     <div style={{ minWidth: 230, fontFamily: 'inherit' }}>
@@ -394,8 +410,7 @@ export default function MapPage() {
                       </button>
                     </div>
                   </Popup>
-                </CircleMarker>
-                </Fragment>
+                </Marker>
               ) : (
                 <Marker key={sensor.sensor_id} position={[sensor.lat, sensor.lng]}>
                   <Popup>
@@ -409,7 +424,7 @@ export default function MapPage() {
         </div>
 
         {/* 2. Right Control Panel Sidebar (Spacious & Tabbed Layout) */}
-        <div style={{ width: 380, height: '100%', display: 'flex', flexDirection: 'column', background: '#ffffff', borderRadius: '1rem', border: '1px solid #cbd5e1', boxShadow: '0 4px 16px rgba(0,0,0,0.03)', overflow: 'hidden' }}>
+        <div style={{ width: 380, height: '100%', display: 'flex', flexDirection: 'column', background: '#ffffff', borderRadius: '1rem', border: 'none', boxShadow: '0 4px 20px rgba(15, 23, 42, 0.06)', overflow: 'hidden' }}>
           
           {/* Tab Navigation Switcher Header */}
           <div style={{ display: 'flex', background: '#f8fafc', padding: '0.5rem 0.75rem', borderBottom: '1px solid #e2e8f0', gap: '0.5rem' }}>
@@ -499,7 +514,7 @@ export default function MapPage() {
                 ) : (
                   filteredSensors.map(s => {
                     const health = healthData.find(h => h.sensor_id === s.sensor_id);
-                    const idx = health?.health_index || 0;
+                    const idx = Math.round(s.latest_reading?.health_index ?? health?.health_index ?? 0);
                     const hColor = getHealthColor(idx);
                     const isActive = activeSensor?.sensor_id === s.sensor_id;
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Anchor, Lock, UserPlus, User, Mail, Eye, EyeOff, Home } from 'lucide-react';
+import { Lock, UserPlus, User, Mail, Eye, EyeOff, Home } from 'lucide-react';
+import logoOceanSmart from '../assets/logo-oceansmart.png';
 import { useGoogleLogin } from '@react-oauth/google';
 import axios from 'axios';
 import api from '../api';
@@ -116,10 +117,10 @@ export default function RegisterPage({ onLogin }) {
           {/* Logo */}
           <div style={{ position: 'relative', zIndex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
-              <div style={{ width: 36, height: 36, background: 'rgba(255,255,255,0.2)', borderRadius: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(4px)' }}>
-                <Anchor size={20} color="#fff" />
+              <div style={{ width: 52, height: 52, background: 'rgba(255,255,255,0.2)', borderRadius: '0.625rem', display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(4px)', padding: 4 }}>
+                <img src={logoOceanSmart} alt="OceanSmart" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
               </div>
-              <span style={{ color: '#fff', fontWeight: 700, fontSize: '1rem', letterSpacing: '-0.01em' }}>OceanSmart</span>
+              <span style={{ color: '#fff', fontWeight: 700, fontSize: '1.125rem', letterSpacing: '-0.01em' }}>OceanSmart</span>
             </div>
           </div>
 

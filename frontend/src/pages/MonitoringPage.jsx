@@ -175,11 +175,19 @@ export default function MonitoringPage() {
           gap: '0.5rem',
           flexWrap: 'wrap',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#0284c7', fontWeight: 800, fontSize: '0.8125rem', flexShrink: 0 }}>
-            <div style={{ width: 30, height: 30, borderRadius: '50%', background: '#e0f2fe', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <MapPin size={15} color="#0284c7" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexShrink: 0 }}>
+            <div style={{
+              width: 34, height: 34, borderRadius: '0.625rem',
+              background: 'linear-gradient(135deg, #023e8a, #0077b6)',
+              boxShadow: '0 4px 10px rgba(2, 62, 138, 0.2)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+            }}>
+              <MapPin size={17} color="#ffffff" />
             </div>
-            <span style={{ whiteSpace: 'nowrap' }}>Wilayah & Sensor</span>
+            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
+              <span style={{ whiteSpace: 'nowrap', fontSize: '0.875rem', fontWeight: 800, color: '#023e8a', letterSpacing: '-0.01em' }}>Wilayah &amp; Sensor</span>
+              <span style={{ whiteSpace: 'nowrap', fontSize: '0.6875rem', fontWeight: 600, color: '#64748b' }}>Filter Lokasi Pantau</span>
+            </div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1, justifyContent: 'flex-end', minWidth: 0, flexWrap: 'wrap' }}>
@@ -188,8 +196,8 @@ export default function MonitoringPage() {
             {userRole === 'operator' ? (
               <div style={{
                 display: 'flex', alignItems: 'center', gap: '0.35rem',
-                background: '#e0f2fe', border: '1px solid #bae6fd',
-                borderRadius: '2rem', padding: '0.3rem 0.85rem',
+                background: '#e0f2fe', border: 'none',
+                borderRadius: '0.45rem', padding: '0.3rem 0.75rem',
               }}>
                 <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#0369a1' }}>Wilayah Kerja:</span>
                 <span style={{ fontSize: '0.8125rem', fontWeight: 800, color: '#0369a1', whiteSpace: 'nowrap' }}>{userWilayah}</span>
@@ -198,8 +206,8 @@ export default function MonitoringPage() {
               /* Admin/User: dropdown wilayah dari API */
               <div style={{
                 display: 'flex', alignItems: 'center', gap: '0.35rem',
-                background: '#ffffff', border: '1px solid #cbd5e1',
-                borderRadius: '2rem', padding: '0.3rem 0.65rem',
+                background: '#f8fafc', border: 'none',
+                borderRadius: '0.45rem', padding: '0.3rem 0.65rem',
               }}>
                 <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748b', whiteSpace: 'nowrap' }}>Wilayah:</span>
                 <select
@@ -234,10 +242,10 @@ export default function MonitoringPage() {
             {/* Dropdown sensor */}
             <div style={{
               display: 'flex', alignItems: 'center', gap: '0.35rem',
-              background: 'linear-gradient(135deg, #0284c7, #0369a1)',
-              border: '1px solid #0284c7', borderRadius: '2rem',
+              background: 'linear-gradient(135deg, #023e8a, #0077b6)',
+              border: 'none', borderRadius: '0.45rem',
               padding: '0.3rem 0.65rem', color: '#ffffff',
-              boxShadow: '0 2px 8px rgba(2, 132, 199, 0.25)',
+              boxShadow: '0 2px 8px rgba(2, 62, 138, 0.22)',
             }}>
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'rgba(255,255,255,0.85)', whiteSpace: 'nowrap' }}>Sensor:</span>
               <select

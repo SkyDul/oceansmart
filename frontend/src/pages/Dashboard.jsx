@@ -203,8 +203,9 @@ export default function Dashboard() {
     ? Math.round(activeSensors.reduce((sum, s) => sum + (s.latest_reading?.health_index || 80), 0) / activeSensors.length) 
     : 80;
   
-  const displayAlerts = selectedProvince === 'all' 
-    ? alerts 
+  const isFiltered = selectedProvince !== 'all' || selectedKabupaten !== 'all' || selectedSensorId !== 'all';
+  const displayAlerts = !isFiltered
+    ? alerts
     : alerts.filter(a => activeSensors.some(s => s.sensor_id === a.sensor_id));
     
   const activeAlertsCount = displayAlerts.filter(a => !a.is_resolved).length;
@@ -262,11 +263,19 @@ export default function Dashboard() {
           transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
         }}>
           {/* Left Label Badge */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#0284c7', fontWeight: 800, fontSize: '0.8125rem', flexShrink: 0 }}>
-            <div style={{ width: 30, height: 30, borderRadius: '50%', background: '#e0f2fe', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <MapPin size={15} color="#0284c7" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexShrink: 0 }}>
+            <div style={{
+              width: 34, height: 34, borderRadius: '0.625rem',
+              background: 'linear-gradient(135deg, #023e8a, #0077b6)',
+              boxShadow: '0 4px 10px rgba(2, 62, 138, 0.2)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+            }}>
+              <MapPin size={17} color="#ffffff" />
             </div>
-            <span style={{ whiteSpace: 'nowrap' }}>Wilayah & Sensor</span>
+            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
+              <span style={{ whiteSpace: 'nowrap', fontSize: '0.875rem', fontWeight: 800, color: '#023e8a', letterSpacing: '-0.01em' }}>Wilayah &amp; Sensor</span>
+              <span style={{ whiteSpace: 'nowrap', fontSize: '0.6875rem', fontWeight: 600, color: '#64748b' }}>Filter Lokasi Pantau</span>
+            </div>
           </div>
 
           {/* Control Pills Container */}
@@ -279,10 +288,9 @@ export default function Dashboard() {
                 alignItems: 'center',
                 gap: '0.35rem',
                 background: '#e0f2fe',
-                border: '1px solid #bae6fd',
-                borderRadius: '2rem',
-                padding: '0.3rem 0.85rem',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
+                border: 'none',
+                borderRadius: '0.45rem',
+                padding: '0.3rem 0.75rem',
                 flexShrink: 0
               }}>
                 <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#0369a1', whiteSpace: 'nowrap' }}>Wilayah Kerja:</span>
@@ -296,11 +304,10 @@ export default function Dashboard() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.35rem',
-                background: '#ffffff',
-                border: '1px solid #cbd5e1',
-                borderRadius: '2rem',
+                background: '#f8fafc',
+                border: 'none',
+                borderRadius: '0.45rem',
                 padding: '0.3rem 0.65rem',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
                 minWidth: 0,
                 flexShrink: 1,
                 transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
@@ -336,11 +343,10 @@ export default function Dashboard() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.35rem',
-                background: '#ffffff',
-                border: '1px solid #cbd5e1',
-                borderRadius: '2rem',
+                background: '#f8fafc',
+                border: 'none',
+                borderRadius: '0.45rem',
                 padding: '0.3rem 0.65rem',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
                 minWidth: 0,
                 flexShrink: 2,
                 transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
@@ -375,12 +381,12 @@ export default function Dashboard() {
               display: 'flex',
               alignItems: 'center',
               gap: '0.35rem',
-              background: 'linear-gradient(135deg, #0284c7, #0369a1)',
-              border: '1px solid #0284c7',
-              borderRadius: '2rem',
+              background: 'linear-gradient(135deg, #023e8a, #0077b6)',
+              border: 'none',
+              borderRadius: '0.45rem',
               padding: '0.3rem 0.65rem',
               color: '#ffffff',
-              boxShadow: '0 2px 8px rgba(2, 132, 199, 0.25)',
+              boxShadow: '0 2px 8px rgba(2, 62, 138, 0.22)',
               minWidth: 0,
               flexShrink: 2,
               transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
@@ -417,38 +423,72 @@ export default function Dashboard() {
 
         {/* Stats Grid */}
         <div className="stats-grid" style={{ marginBottom: '1.25rem' }}>
-          <div className="stat-card primary">
-            <div className="stat-icon primary"><Activity size={22} /></div>
-            <div className="stat-content">
-              <div className="stat-label">Sensor Aktif</div>
-              <div className="stat-value">{onlineSensors}<span style={{ fontSize: '1rem', fontWeight: 400, color: 'var(--on-surface-muted)' }}>/{totalSensors}</span></div>
-            </div>
-          </div>
-          <div className="stat-card success">
-            <div className="stat-icon success"><Heart size={22} /></div>
-            <div className="stat-content">
-              <div className="stat-label">Indeks Kesehatan</div>
-              <div className="stat-value">
-                <span className={`health-score ${health.cls}`} style={{ fontSize: '1.75rem' }}>
-                  {avgHealthIndex}
-                </span>
+          {[
+            {
+              label: 'Sensor Aktif',
+              value: <>{onlineSensors}<span style={{ fontSize: '1rem', fontWeight: 600, opacity: 0.8 }}>/{totalSensors}</span></>,
+              icon: <Activity size={22} color="#fff" />,
+              bg: 'linear-gradient(135deg, #023e8a, #0077b6)',
+            },
+            {
+              label: 'Indeks Kesehatan',
+              value: avgHealthIndex,
+              icon: <Heart size={22} color="#fff" />,
+              bg: avgHealthIndex >= 70
+                ? 'linear-gradient(135deg, #10b981, #047857)'
+                : avgHealthIndex >= 50
+                  ? 'linear-gradient(135deg, #f59e0b, #d97706)'
+                  : 'linear-gradient(135deg, #ef4444, #b91c1c)',
+            },
+            {
+              label: 'Spesies Biota',
+              value: summary?.total_biota || 0,
+              icon: <Fish size={22} color="#fff" />,
+              bg: 'linear-gradient(135deg, #f59e0b, #d97706)',
+            },
+            {
+              label: 'Peringatan Wilayah',
+              value: activeAlertsCount,
+              icon: <AlertTriangle size={22} color="#fff" />,
+              bg: 'linear-gradient(135deg, #ef4444, #b91c1c)',
+            },
+          ].map((card) => (
+            <div
+              key={card.label}
+              style={{
+                background: card.bg,
+                borderRadius: '1rem',
+                padding: '1.25rem 1.5rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '1rem',
+                boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
+                color: '#ffffff',
+                border: 'none',
+              }}
+            >
+              <div style={{
+                width: 44,
+                height: 44,
+                borderRadius: '0.625rem',
+                background: 'rgba(255,255,255,0.18)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}>
+                {card.icon}
+              </div>
+              <div>
+                <div style={{ fontSize: '0.75rem', fontWeight: 600, opacity: 0.85, marginBottom: '0.2rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  {card.label}
+                </div>
+                <div style={{ fontSize: '1.75rem', fontWeight: 800, lineHeight: 1.1 }}>
+                  {card.value}
+                </div>
               </div>
             </div>
-          </div>
-          <div className="stat-card secondary">
-            <div className="stat-icon secondary"><Fish size={22} /></div>
-            <div className="stat-content">
-              <div className="stat-label">Spesies Biota</div>
-              <div className="stat-value">{summary?.total_biota || 0}</div>
-            </div>
-          </div>
-          <div className="stat-card danger">
-            <div className="stat-icon danger"><AlertTriangle size={22} /></div>
-            <div className="stat-content">
-              <div className="stat-label">Peringatan Wilayah</div>
-              <div className="stat-value">{activeAlertsCount}</div>
-            </div>
-          </div>
+          ))}
         </div>
 
         <div className="grid-2" style={{ marginBottom: '1.25rem' }}>
@@ -504,11 +544,11 @@ export default function Dashboard() {
             </div>
             <div className="card-body" style={{ padding: '0.6rem 1rem', maxHeight: 260, overflowY: 'auto' }}>
               {(() => {
-                const list = (displayAlerts.length > 0 ? displayAlerts : alerts);
+                const list = displayAlerts;
                 if (list.length === 0) {
                   return (
                     <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--on-surface-muted)', fontSize: '0.875rem' }}>
-                      Tidak ada catatan log peringatan saat ini.
+                      {isFiltered ? 'Tidak ada catatan peringatan untuk wilayah/sensor yang dipilih.' : 'Tidak ada catatan log peringatan saat ini.'}
                     </div>
                   );
                 }

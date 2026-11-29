@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Layers, Thermometer, Droplets, Wind, Eye, Activity, Heart, Fish, AlertTriangle, Sliders, SlidersHorizontal, MapPin, ChevronDown, CheckCircle2, Globe, Building2, Flame, FlaskConical, CloudRain, Waves } from 'lucide-react';
+import { Layers, Thermometer, Droplets, Wind, Eye, Activity, Heart, Fish, AlertTriangle, Sliders, SlidersHorizontal, MapPin, ChevronDown, CheckCircle2, Globe, Building2, Flame, FlaskConical, CloudRain, Waves, Moon, Sun } from 'lucide-react';
 import '@google/model-viewer';
 import api, { getSandboxState } from '../api';
 import { PROVINCES, KABUPATEN_BY_PROVINCE } from '../constants/regions';
 import { MODEL_MAP } from '../constants/biotaModels';
 import modelSubmarine from '../assets/models/Submarine.glb';
+import modelSeaweed2 from '../assets/models/Seaweed2.glb';
+import modelSeaweed3 from '../assets/models/Seaweed3.glb';
 
 
 function getSensorsForProvinceAndKabupaten(provinceId, kabupatenId, realSensors) {
@@ -36,18 +38,18 @@ function getSensorsForProvinceAndKabupaten(provinceId, kabupatenId, realSensors)
 }
 
 const DEPTH_LAYERS = [
-  { id: 'surface', label: 'Permukaan', range: '0m',     color: '#0ea5e9', bgGrad: 'linear-gradient(180deg, #bae6fd 0%, #7dd3fc 100%)' },
-  { id: 'shallow', label: 'Dangkal',   range: '0–5m',   color: '#0284c7', bgGrad: 'linear-gradient(180deg, #38bdf8 0%, #0284c7 100%)' },
-  { id: 'mid',     label: 'Menengah',  range: '5–15m',  color: '#0369a1', bgGrad: 'linear-gradient(180deg, #0284c7 0%, #0369a1 100%)' },
-  { id: 'deep',    label: 'Dalam',     range: '15–30m', color: '#075985', bgGrad: 'linear-gradient(180deg, #0c4a6e 0%, #082f49 100%)' },
+  { id: 'surface', label: 'Permukaan', range: '0m', color: '#0ea5e9', bgGrad: 'linear-gradient(180deg, #bae6fd 0%, #7dd3fc 100%)' },
+  { id: 'shallow', label: 'Dangkal', range: '0–5m', color: '#0284c7', bgGrad: 'linear-gradient(180deg, #38bdf8 0%, #0284c7 100%)' },
+  { id: 'mid', label: 'Menengah', range: '5–15m', color: '#0369a1', bgGrad: 'linear-gradient(180deg, #0284c7 0%, #0369a1 100%)' },
+  { id: 'deep', label: 'Dalam', range: '15–30m', color: '#075985', bgGrad: 'linear-gradient(180deg, #0c4a6e 0%, #082f49 100%)' },
 ];
 
-// Semua biota GLB tersebar merata ke tiap lapisan kedalaman
+// Semua 34 biota GLB ditempatkan sesuai kedalaman habitat aslinya
 const BIOTA_BY_DEPTH = {
-  'surface': ['Ubur-ubur Kotak', 'Bintang Laut Biru', 'Ikan Mas', 'Lumba-lumba Botol', 'Ikan Kembung', 'Paus Biru'],
-  'shallow': ['Ikan Badut (Nemo)', 'Ikan Kepe-kepe', 'Penyu Hijau', 'Gurita Cincin Biru', 'Hiu Banteng', 'Ikan Gramma Kerajaan', 'Bulu Babi'],
-  'mid':     ['Ikan Buntal', 'Hiu Karang Sirip Hitam', 'Ikan Napoleon', 'Ikan Tuna', 'Ikan Todak', 'Kerapu Sunu (Coral Grouper)'],
-  'deep':    ['Kuda Laut Pygmy', 'Pari Manta', 'Lobster Mutiara', 'Ikan Sebelah (Halibut)', 'Ikan Sungut Ganda (Anglerfish)', 'Hiu Goblin', 'Ikan Turbot'],
+  'surface': ['Lumba-lumba Botol', 'Anjing Laut', 'Ikan Kembung', 'Ubur-ubur Kotak', 'Kepiting Bakau', 'Ikan Mas'],
+  'shallow': ['Ikan Badut (Nemo)', 'Ikan Botana Biru (Blue Tang)', 'Ikan Kepe-kepe', 'Penyu Hijau', 'Penyu Sisik', 'Dugong (Sapi Laut)', 'Kima Raksasa', 'Bintang Laut Biru', 'Bulu Babi'],
+  'mid': ['Ikan Gramma Kerajaan', 'Gurita Cincin Biru', 'Ikan Buntal', 'Ikan Lepu Ayam (Lionfish)', 'Kerapu Sunu (Coral Grouper)', 'Ikan Napoleon', 'Ikan Tenggiri', 'Hiu Banteng'],
+  'deep': ['Kuda Laut Pygmy', 'Pari Manta', 'Hiu Karang Sirip Hitam', 'Ikan Tuna', 'Lobster Mutiara', 'Ikan Turbot', 'Ikan Sebelah (Halibut)'],
 };
 
 const BIOTA_INFO = {
@@ -68,15 +70,23 @@ const BIOTA_INFO = {
   'Ikan Mas': { ilmiah: 'Carassius auratus', spesifikasi: 'Tubuh keemasan mencolok, sirip elegan. Mudah beradaptasi di berbagai kondisi air.', sejarah: 'Didomestikasi di Tiongkok lebih dari 1.000 tahun lalu, kini tersebar global.' },
   'Ikan Sebelah (Halibut)': { ilmiah: 'Hippoglossus hippoglossus', spesifikasi: 'Tubuh pipih lateral dengan kedua mata di sisi kanan. Dapat tumbuh hingga 2 meter.', sejarah: 'Ikan demersal penting secara komersial, hidup di dasar laut bersuhu dingin.' },
   'Hiu Banteng': { ilmiah: 'Carcharhinus leucas', spesifikasi: 'Moncong tumpul, tubuh kekar. Mampu masuk ke perairan tawar dan asin.', sejarah: 'Salah satu hiu paling adaptif, dikenal agresif dan sering mendekati pesisir.' },
-  'Ikan Sungut Ganda (Anglerfish)': { ilmiah: 'Lophiiformes', spesifikasi: 'Memiliki antena pendar (bioluminesensi) untuk memikat mangsa di laut dalam.', sejarah: 'Telah ada sejak era Eosen (~50 juta tahun lalu).' },
+  'Ikan Sungut Ganda (Anglerfish)': { ilmiah: 'Melanocetus johnsonii', spesifikasi: 'Hidup di zona abisal (1.000–3.000m). Memiliki antena pendar (bioluminesensi) untuk memikat mangsa di kegelapan.', sejarah: 'Telah ada sejak era Eosen (~50 juta tahun lalu).' },
   'Kerapu Sunu (Coral Grouper)': { ilmiah: 'Plectropomus leopardus', spesifikasi: 'Warna merah bintik biru indah. Ikan predator karang bernilai tinggi.', sejarah: 'Spesies terumbu karang tropis Pasifik-Hindia.' },
   'Lumba-lumba Botol': { ilmiah: 'Tursiops truncatus', spesifikasi: 'Mamalia laut cerdas perenang cepat, sering melompat di permukaan air.', sejarah: 'Berevolusi dari leluhur cetacea ~50 juta tahun lalu.' },
   'Ikan Kembung': { ilmiah: 'Rastrelliger kanagurta', spesifikasi: 'Ikan pelagis kecil perenang cepat dalam kawanan besar.', sejarah: 'Komoditas utama perairan pesisir Nusantara.' },
-  'Hiu Goblin': { ilmiah: 'Mitsukurina owstoni', spesifikasi: 'Hiu laut dalam langka dengan moncong panjang pipih dan rahang elastis penjangkau mangsa.', sejarah: 'Fosil hidup sejak periode Kapur (~125 juta tahun lalu).' },
+  'Hiu Goblin': { ilmiah: 'Mitsukurina owstoni', spesifikasi: 'Hiu laut dalam langka (200–1.300m+) dengan moncong panjang pipih dan rahang elastis.', sejarah: 'Fosil hidup sejak periode Kapur (~125 juta tahun lalu).' },
   'Ikan Gramma Kerajaan': { ilmiah: 'Gramma loreto', spesifikasi: 'Warna ungu dan kuning cerah mencolok. Hidup di celah terumbu karang.', sejarah: 'Ikan karang hias populer Karibia & Pasifik.' },
   'Bulu Babi': { ilmiah: 'Diadema setosum', spesifikasi: 'Invertebrata berduri panjang yang menjaga keseimbangan alga di terumbu karang.', sejarah: 'Spesies purba sejak era Paleozoikum (> 450 juta tahun lalu).' },
   'Ikan Turbot': { ilmiah: 'Scophthalmus maximus', spesifikasi: 'Ikan pipih dasar laut bersubstrat pasir/lumpur.', sejarah: 'Spesies demersal komersial penting.' },
-  'Paus Biru': { ilmiah: 'Balaenoptera musculus', spesifikasi: 'Hewan terbesar di bumi mencapai panjang 30m dan bobot 180 ton.', sejarah: 'Mamalia purba raksasa penyaring plankton.' },
+  'Paus Biru': { ilmiah: 'Balaenoptera musculus', spesifikasi: 'Hewan terbesar di bumi mencapai panjang 30m dan bobot 180 ton, menyelam hingga zona senja.', sejarah: 'Mamalia purba raksasa penyaring plankton.' },
+  'Dugong (Sapi Laut)': { ilmiah: 'Dugong dugon', spesifikasi: 'Mamalia herbivora pemakan lamun di perairan pesisir dangkal (0–5m).', sejarah: 'Spesies dilindungi penuh di Indonesia sejak zaman purba.' },
+  'Kepiting Bakau': { ilmiah: 'Scylla serrata', spesifikasi: 'Krustasea pesisir hutan mangrove dan muara pasang surut.', sejarah: 'Komoditas bernilai tinggi indikator kesehatan ekosistem mangrove.' },
+  'Kima Raksasa': { ilmiah: 'Tridacna gigas', spesifikasi: 'Moluska bivalvia terbesar di dunia yang hidup bersimbiosis dengan alga di terumbu dangkal.', sejarah: 'Dapat hidup lebih dari 100 tahun di terumbu karang bersih.' },
+  'Anjing Laut': { ilmiah: 'Phocidae', spesifikasi: 'Mamalia laut lincah yang sering muncul di permukaan laut untuk bernapas.', sejarah: 'Berevolusi dari karnivora darat sekitar 23 juta tahun lalu.' },
+  'Ikan Lepu Ayam (Lionfish)': { ilmiah: 'Pterois volitans', spesifikasi: 'Memiliki sirip berduri beracun mencolok, hidup di terumbu karang kedalaman 5–30m.', sejarah: 'Spesies asli terumbu karang Indo-Pasifik.' },
+  'Penyu Sisik': { ilmiah: 'Eretmochelys imbricata', spesifikasi: 'Paruh runcing untuk memakan spons di terumbu karang dangkal.', sejarah: 'Berstatus Critically Endangered menurut IUCN.' },
+  'Ikan Tenggiri': { ilmiah: 'Scomberomorus commerson', spesifikasi: 'Ikan pelagis perenang cepat di perairan pesisir menengah (5–30m).', sejarah: 'Predator penting perairan tropis Nusantara.' },
+  'Ikan Botana Biru (Blue Tang)': { ilmiah: 'Paracanthurus hepatus', spesifikasi: 'Ikan karang biru cerah berekor kuning, hidup di terumbu dangkal.', sejarah: 'Membantu mengendalikan pertumbuhan alga berlebih di terumbu karang.' },
 };
 
 const DigitalTwinModelViewer = ({ src, isPlaying = true }) => {
@@ -147,7 +157,7 @@ export default function DigitalTwinPage() {
   const [sensors, setSensors] = useState([]);
   const [biota, setBiota] = useState([]);
   const [alerts, setAlerts] = useState([]);
-  
+
   // Cascading Selection State
   const [selectedProvince, setSelectedProvince] = useState(() => localStorage.getItem('selected_province') || 'jabar');
   const [selectedKabupaten, setSelectedKabupaten] = useState(() => localStorage.getItem('selected_kabupaten') || 'all');
@@ -156,6 +166,7 @@ export default function DigitalTwinPage() {
   const [selectedLayer, setSelectedLayer] = useState(null);
   const [hoveredBiota, setHoveredBiota] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [nightMode, setNightMode] = useState(false);
   const [simMode, setSimMode] = useState(false);
   const [simTemp, setSimTemp] = useState(0);   // °C
   const [simPh, setSimPh] = useState(0);       // pH
@@ -177,6 +188,18 @@ export default function DigitalTwinPage() {
     }
   }, []);
 
+  const fetchTelemetryData = useCallback(() => {
+    Promise.all([
+      api.get('/sensors'),
+      api.get('/biota'),
+      api.get('/alerts?active_only=true&limit=20'),
+    ]).then(([s, b, a]) => {
+      setSensors(s.data);
+      setBiota(b.data);
+      setAlerts(a.data);
+    }).finally(() => setLoading(false));
+  }, []);
+
   // Sinkronkan otomatis dengan Lab Simulasi (ocean_sandbox) saat halaman dibuka / berubah
   useEffect(() => {
     const syncFromSandbox = () => {
@@ -192,21 +215,13 @@ export default function DigitalTwinPage() {
       }
     };
     syncFromSandbox();
-    window.addEventListener('ocean_sandbox_updated', syncFromSandbox);
-    return () => window.removeEventListener('ocean_sandbox_updated', syncFromSandbox);
-  }, [applyPreset]);
-
-  const fetchTelemetryData = useCallback(() => {
-    Promise.all([
-      api.get('/sensors'),
-      api.get('/biota'),
-      api.get('/alerts?active_only=true&limit=20'),
-    ]).then(([s, b, a]) => {
-      setSensors(s.data);
-      setBiota(b.data);
-      setAlerts(a.data);
-    }).finally(() => setLoading(false));
-  }, []);
+    const onSandbox = () => {
+      syncFromSandbox();
+      fetchTelemetryData();
+    };
+    window.addEventListener('ocean_sandbox_updated', onSandbox);
+    return () => window.removeEventListener('ocean_sandbox_updated', onSandbox);
+  }, [applyPreset, fetchTelemetryData]);
 
   useEffect(() => {
     fetchTelemetryData();
@@ -223,8 +238,8 @@ export default function DigitalTwinPage() {
   // Filter sensors by Kabupaten
   const kabupatenSensors = getSensorsForProvinceAndKabupaten(selectedProvince, selectedKabupaten, sensors);
 
-  const selectedSensor = selectedSensorId === 'all' 
-    ? null 
+  const selectedSensor = selectedSensorId === 'all'
+    ? null
     : kabupatenSensors.find(s => s.sensor_id === selectedSensorId);
 
   const activeReading = selectedSensor ? selectedSensor.latest_reading : null;
@@ -241,8 +256,8 @@ export default function DigitalTwinPage() {
   const turbPenalty = simTurb * 1.8;
 
   const totalPenalty = tempPenalty + phPenalty + salPenalty + doPenalty + turbPenalty;
-  const simulatedHealth = simMode 
-    ? Math.max(10, Math.min(100, Math.round(currentHealth - totalPenalty))) 
+  const simulatedHealth = simMode
+    ? Math.max(10, Math.min(100, Math.round(currentHealth - totalPenalty)))
     : currentHealth;
   const healthColor = getHealthColor(simulatedHealth);
 
@@ -250,30 +265,30 @@ export default function DigitalTwinPage() {
   if (simMode) {
     if (simTemp >= 2.0) {
       simWarnings.push({
-        title: 'Marine Heatwave (Stres Termal)',
-        desc: `Kenaikan suhu +${simTemp.toFixed(1)}°C berisiko memicu pemutihan karang (coral bleaching) massal.`,
-        bg: '#fff1f2', border: '#fecdd3', color: '#be123c'
+        title: `Heatwave (+${simTemp.toFixed(1)}°C)`,
+        desc: 'Risiko coral bleaching',
+        bg: '#fff1f2', color: '#be123c'
       });
     }
     if (simPh <= -0.3) {
       simWarnings.push({
-        title: 'Asidifikasi Laut (Penurunan pH)',
-        desc: `Penurunan pH (${simPh.toFixed(1)}) melarutkan kalsium karbonat pada struktur terumbu karang.`,
-        bg: '#faf5ff', border: '#e9d5ff', color: '#6b21a8'
+        title: `Asidifikasi (${simPh.toFixed(1)} pH)`,
+        desc: 'Korosi struktur karang',
+        bg: '#faf5ff', color: '#6b21a8'
       });
     }
     if (simDo <= -1.0) {
       simWarnings.push({
-        title: 'Hipoksia Laut (Defisit Oksigen)',
-        desc: `Defisit oksigen terlarut (${simDo.toFixed(1)} mg/L) menekan daya hidup ikan & invertebrata laut.`,
-        bg: '#fffbeb', border: '#fef3c7', color: '#b45309'
+        title: `Hipoksia (${simDo.toFixed(1)} mg/L)`,
+        desc: 'Stres oksigen biota',
+        bg: '#fffbeb', color: '#b45309'
       });
     }
     if (simTurb >= 5.0) {
       simWarnings.push({
-        title: 'Sedimentasi & Kekeruhan Tinggi',
-        desc: `Lonjakan kekeruhan +${simTurb.toFixed(1)} NTU menghalangi sinar matahari untuk fotosintesis zooxanthellae.`,
-        bg: '#f0f9ff', border: '#bae6fd', color: '#0369a1'
+        title: `Kekeruhan (+${simTurb.toFixed(1)} NTU)`,
+        desc: 'Cahaya karang terhalang',
+        bg: '#f0f9ff', color: '#0369a1'
       });
     }
   }
@@ -341,23 +356,23 @@ export default function DigitalTwinPage() {
 
   return (
     <div style={{ background: '#f8fafc', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      
+
       {/* Header Bar */}
       <header className="page-header" style={{ background: '#ffffff', borderBottom: '1px solid #e2e8f0', padding: '1rem 1.75rem' }}>
         <div>
           <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>Digital Twin Ekosistem Laut</h2>
           <p style={{ fontSize: '0.8125rem', color: '#64748b', margin: '0.15rem 0 0' }}>Simulasi 3D & Telemetri Real-Time Pesisir Indonesia</p>
         </div>
-        
+
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-          <button 
-            className={`btn btn-sm ${simMode ? 'btn-primary' : 'btn-secondary'}`} 
+          <button
+            className={`btn btn-sm ${simMode ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => setSimMode(!simMode)}
             style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
           >
             <SlidersHorizontal size={14} /> Mode Simulasi (What-If)
           </button>
-          
+
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#dcfce7', color: '#15803d', padding: '0.35rem 0.75rem', borderRadius: 999, fontSize: '0.75rem', fontWeight: 700 }}>
             <span className="pulse" style={{ width: 8, height: 8, borderRadius: '50%', background: '#16a34a' }} />
             Telemetri Aktif
@@ -367,7 +382,7 @@ export default function DigitalTwinPage() {
 
       {/* Main Container */}
       <div style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-        
+
         {/* ULTRA-SLEEK PILL FILTER BAR */}
         <div style={{
           background: 'linear-gradient(135deg, #ffffff, #f8fafc)',
@@ -385,18 +400,26 @@ export default function DigitalTwinPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
 
             {/* Left Label Badge */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#0284c7', fontWeight: 800, fontSize: '0.8125rem', flexShrink: 0 }}>
-              <div style={{ width: 30, height: 30, borderRadius: '50%', background: '#e0f2fe', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <MapPin size={15} color="#0284c7" />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexShrink: 0 }}>
+              <div style={{
+                width: 34, height: 34, borderRadius: '0.625rem',
+                background: 'linear-gradient(135deg, #023e8a, #0077b6)',
+                boxShadow: '0 4px 10px rgba(2, 62, 138, 0.2)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+              }}>
+                <MapPin size={17} color="#ffffff" />
               </div>
-              <span style={{ whiteSpace: 'nowrap' }}>Wilayah & Sensor</span>
+              <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
+                <span style={{ whiteSpace: 'nowrap', fontSize: '0.875rem', fontWeight: 800, color: '#023e8a', letterSpacing: '-0.01em' }}>Wilayah &amp; Sensor</span>
+                <span style={{ whiteSpace: 'nowrap', fontSize: '0.6875rem', fontWeight: 600, color: '#64748b' }}>Filter Lokasi Pantau</span>
+              </div>
             </div>
-            
+
             {/* Pill 1: Provinsi */}
             <div style={{
               display: 'flex', alignItems: 'center', gap: '0.35rem',
-              background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '2rem',
-              padding: '0.3rem 0.65rem', boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
+              background: '#f8fafc', border: 'none', borderRadius: '0.45rem',
+              padding: '0.3rem 0.65rem',
               flexShrink: 0,
             }}>
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748b', whiteSpace: 'nowrap' }}>Provinsi:</span>
@@ -412,8 +435,8 @@ export default function DigitalTwinPage() {
             {/* Pill 2: Daerah */}
             <div style={{
               display: 'flex', alignItems: 'center', gap: '0.35rem',
-              background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '2rem',
-              padding: '0.3rem 0.65rem', boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
+              background: '#f8fafc', border: 'none', borderRadius: '0.45rem',
+              padding: '0.3rem 0.65rem',
               flexShrink: 0,
             }}>
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748b', whiteSpace: 'nowrap' }}>Daerah:</span>
@@ -429,9 +452,9 @@ export default function DigitalTwinPage() {
             {/* Pill 3: Titik Sensor */}
             <div style={{
               display: 'flex', alignItems: 'center', gap: '0.35rem',
-              background: 'linear-gradient(135deg, #0284c7, #0369a1)', border: '1px solid #0284c7',
-              borderRadius: '2rem', padding: '0.3rem 0.65rem', color: '#ffffff',
-              boxShadow: '0 2px 8px rgba(2, 132, 199, 0.25)', flexShrink: 0,
+              background: 'linear-gradient(135deg, #023e8a, #0077b6)', border: 'none',
+              borderRadius: '0.45rem', padding: '0.3rem 0.65rem', color: '#ffffff',
+              boxShadow: '0 2px 8px rgba(2, 62, 138, 0.22)', flexShrink: 0,
             }}>
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'rgba(255, 255, 255, 0.85)', whiteSpace: 'nowrap' }}>Titik Sensor:</span>
               <select
@@ -547,11 +570,11 @@ export default function DigitalTwinPage() {
           );
         })()}
         {simMode && (
-          <div className="card" style={{ 
-            border: '1px solid rgba(255, 255, 255, 0.25)', 
-            background: 'linear-gradient(135deg, #023e8a 0%, #0077b6 55%, #0369a1 100%)', 
-            padding: '0.875rem 1.25rem', 
-            borderRadius: '1rem', 
+          <div className="card" style={{
+            border: '1px solid rgba(255, 255, 255, 0.25)',
+            background: 'linear-gradient(135deg, #023e8a 0%, #0077b6 55%, #0369a1 100%)',
+            padding: '0.875rem 1.25rem',
+            borderRadius: '1rem',
             boxShadow: '0 8px 24px rgba(2, 62, 138, 0.25)',
             color: '#ffffff',
             position: 'relative',
@@ -565,41 +588,28 @@ export default function DigitalTwinPage() {
                 </div>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '0.9375rem', fontWeight: 800, color: '#ffffff' }}>Simulasi What-If Multi-Parameter</h3>
-                  <span style={{ fontSize: '0.6875rem', color: 'rgba(255, 255, 255, 0.85)', fontWeight: 500 }}>Pratinjau interaktif skenario ekosistem laut (simulasi terisolasi)</span>
+                  <span style={{ fontSize: '0.6875rem', color: 'rgba(255, 255, 255, 0.85)', fontWeight: 500 }}>Geser slider manual untuk uji kombinasi suhu, pH, salinitas, DO & kekeruhan</span>
                 </div>
               </div>
 
-              {/* Scenario Presets buttons */}
-              <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                {[
-                  { key: 'normal', label: 'Normal', icon: CheckCircle2, color: '#15803d' },
-                  { key: 'heatwave', label: 'Heatwave', icon: Flame, color: '#dc2626' },
-                  { key: 'acidification', label: 'Asidifikasi', icon: FlaskConical, color: '#7c3aed' },
-                  { key: 'storm', label: 'Badai & Limpasan', icon: CloudRain, color: '#0284c7' },
-                ].map(p => {
-                  const isActive = simPreset === p.key;
-                  const IconComponent = p.icon;
-                  return (
-                    <button key={p.key} onClick={() => applyPreset(p.key)} style={{
-                      padding: '0.25rem 0.65rem', borderRadius: '2rem',
-                      border: isActive ? '1.5px solid #ffffff' : '1px solid rgba(255,255,255,0.3)',
-                      background: isActive ? '#ffffff' : 'rgba(255, 255, 255, 0.15)',
-                      color: isActive ? p.color : '#ffffff',
-                      fontSize: '0.71875rem', fontWeight: 700,
-                      cursor: 'pointer', transition: 'all 0.15s',
-                      display: 'flex', alignItems: 'center', gap: 4
-                    }}>
-                      <IconComponent size={12} />
-                      {p.label}
-                    </button>
-                  );
-                })}
-              </div>
+              <button
+                onClick={() => applyPreset('normal')}
+                style={{
+                  padding: '0.35rem 0.85rem', borderRadius: '0.45rem',
+                  border: 'none',
+                  background: 'rgba(255, 255, 255, 0.2)',
+                  color: '#ffffff',
+                  fontSize: '0.72rem', fontWeight: 700,
+                  cursor: 'pointer', transition: 'all 0.15s',
+                }}
+              >
+                Reset Slider
+              </button>
             </div>
 
             {/* 5 Parameter Sliders (5-column full width grid without outline) */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '0.65rem' }}>
-              
+
               {/* 1. Suhu */}
               <div style={{ background: '#ffffff', padding: '0.55rem 0.75rem', borderRadius: '0.625rem', boxShadow: '0 2px 6px rgba(0,0,0,0.06)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', fontWeight: 700, color: '#0f172a', marginBottom: 4, alignItems: 'center' }}>
@@ -646,13 +656,13 @@ export default function DigitalTwinPage() {
               </div>
             </div>
 
-            {/* Dynamic Warnings List */}
+            {/* Compact Dynamic Warning Chips */}
             {simWarnings.length > 0 && (
-              <div style={{ marginTop: '0.65rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+              <div style={{ marginTop: '0.6rem', display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
                 {simWarnings.map((w, i) => (
-                  <div key={i} style={{ background: w.bg, border: `1px solid ${w.border}`, color: w.color, padding: '0.35rem 0.75rem', borderRadius: '0.5rem', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <AlertTriangle size={13} style={{ flexShrink: 0 }} />
-                    <span><strong>{w.title}:</strong> {w.desc}</span>
+                  <div key={i} style={{ background: w.bg, color: w.color, padding: '0.3rem 0.7rem', borderRadius: 999, fontSize: '0.72rem', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    <AlertTriangle size={12} style={{ flexShrink: 0 }} />
+                    <span><strong>{w.title}</strong> · {w.desc}</span>
                   </div>
                 ))}
               </div>
@@ -660,19 +670,19 @@ export default function DigitalTwinPage() {
           </div>
         )}
 
-            {/* MAIN VISUALIZATION & DATA COLUMNS */}
-            {(() => {
-              const getProvinceName = () => PROVINCES.find(p => p.id === selectedProvince)?.name || 'Jawa Barat';
-              const getKabupatenName = () => {
-                const list = KABUPATEN_BY_PROVINCE[selectedProvince] || [];
-                const kab = list.find(k => k.id === selectedKabupaten);
-                return kab ? kab.name : selectedKabupaten;
-              };
-              const regionLabel = selectedSensor ? selectedSensor.nama_lokasi : (selectedKabupaten !== 'all' ? getKabupatenName() : getProvinceName());
+        {/* MAIN VISUALIZATION & DATA COLUMNS */}
+        {(() => {
+          const getProvinceName = () => PROVINCES.find(p => p.id === selectedProvince)?.name || 'Jawa Barat';
+          const getKabupatenName = () => {
+            const list = KABUPATEN_BY_PROVINCE[selectedProvince] || [];
+            const kab = list.find(k => k.id === selectedKabupaten);
+            return kab ? kab.name : selectedKabupaten;
+          };
+          const regionLabel = selectedSensor ? selectedSensor.nama_lokasi : (selectedKabupaten !== 'all' ? getKabupatenName() : getProvinceName());
 
-              return (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '1.25rem', alignItems: 'stretch' }}>
-              
+          return (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '1.25rem', alignItems: 'stretch' }}>
+
               {/* Left Column: 2.5D Cross-Section Visualizer */}
               <div className="card" style={{ overflow: 'hidden', border: '1px solid #e2e8f0', borderRadius: '1rem', background: '#ffffff', boxShadow: '0 4px 16px rgba(0,0,0,0.02)', display: 'flex', flexDirection: 'column' }}>
                 <div className="card-header" style={{ padding: '0.85rem 1.25rem', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
@@ -680,6 +690,27 @@ export default function DigitalTwinPage() {
                     <Layers size={18} color="#023e8a" />
                     Cross-Section Kedalaman 3D ({regionLabel})
                   </h3>
+
+                  {/* Icon-Only Siang / Malam Toggle */}
+                  <button
+                    onClick={() => setNightMode(!nightMode)}
+                    title={nightMode ? 'Mode Malam — Klik untuk Siang' : 'Mode Siang — Klik untuk Malam'}
+                    style={{
+                      width: 34, height: 34, borderRadius: '50%',
+                      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                      border: 'none', cursor: 'pointer',
+                      background: nightMode
+                        ? 'linear-gradient(135deg, #0f172a, #1e293b)'
+                        : 'linear-gradient(135deg, #fef3c7, #fde68a)',
+                      color: nightMode ? '#fde047' : '#d97706',
+                      boxShadow: nightMode
+                        ? '0 4px 12px rgba(15, 23, 42, 0.35)'
+                        : '0 4px 12px rgba(245, 158, 11, 0.25)',
+                      transition: 'all 0.25s ease',
+                    }}
+                  >
+                    {nightMode ? <Moon size={16} strokeWidth={2.2} /> : <Sun size={16} strokeWidth={2.2} />}
+                  </button>
                 </div>
 
                 {/* Scrollable Ocean Cross Section Scene — Dive Down to 10.924 METERS DEEP */}
@@ -698,8 +729,17 @@ export default function DigitalTwinPage() {
                   <div style={{
                     position: 'relative',
                     height: 1850,
-                    background: 'linear-gradient(180deg, #0ea5e9 0%, #0284c7 14%, #0369a1 28%, #0c4a6e 46%, #072840 65%, #031120 82%, #010409 100%)',
-                    overflow: 'hidden'
+                    background: simMode && simTemp >= 2
+                      ? 'linear-gradient(180deg, #f97316 0%, #dc2626 10%, #0369a1 28%, #0c4a6e 46%, #072840 65%, #031120 82%, #010409 100%)'
+                      : simMode && simPh <= -0.4
+                        ? 'linear-gradient(180deg, #a855f7 0%, #7e22ce 14%, #4c1d95 30%, #0c4a6e 50%, #072840 68%, #031120 84%, #010409 100%)'
+                        : simMode && simTurb >= 5
+                          ? 'linear-gradient(180deg, #64748b 0%, #475569 14%, #334155 28%, #0c4a6e 48%, #072840 66%, #031120 82%, #010409 100%)'
+                          : nightMode
+                            ? 'linear-gradient(180deg, #031d2e 0%, #021422 18%, #020e1a 40%, #010912 65%, #010409 100%)'
+                            : 'linear-gradient(180deg, #0ea5e9 0%, #0284c7 14%, #0369a1 28%, #0c4a6e 46%, #072840 65%, #031120 82%, #010409 100%)',
+                    overflow: 'hidden',
+                    transition: 'background 0.5s ease',
                   }}>
                     {/* Subtle Deep Canyon Walls */}
                     <svg viewBox="0 0 900 1850" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 1, opacity: 0.45 }}>
@@ -707,340 +747,435 @@ export default function DigitalTwinPage() {
                       <path d="M900,1180 L820,1340 L860,1520 L810,1710 L900,1850 Z" fill="rgba(1, 6, 16, 0.5)" />
                     </svg>
 
-                  {/* === DYNAMIC SIMULATION ATMOSPHERE OVERLAY === */}
-                  {simMode && simTemp >= 2 && (
-                    <div style={{ position: 'absolute', top: 60, left: 0, right: 0, height: 280, background: 'linear-gradient(180deg, rgba(239,68,68,0.28) 0%, rgba(249,115,22,0.12) 60%, transparent 100%)', zIndex: 2, pointerEvents: 'none', transition: 'opacity 0.5s' }} />
-                  )}
-                  {simMode && simPh <= -0.4 && (
-                    <div style={{ position: 'absolute', top: 60, left: 0, right: 0, bottom: 0, background: 'linear-gradient(180deg, rgba(139,92,246,0.18) 0%, rgba(109,40,217,0.22) 100%)', zIndex: 2, pointerEvents: 'none', transition: 'opacity 0.5s' }} />
-                  )}
+                    {/* === DYNAMIC SIMULATION ATMOSPHERE OVERLAY & LIVE BANNER === */}
+                    {simMode && (simTemp >= 2 || simPh <= -0.4 || simTurb >= 5) && (
+                      <>
+                        <div style={{
+                          position: 'absolute', top: 60, left: 0, right: 0, height: 420,
+                          background: simTemp >= 2
+                            ? 'linear-gradient(180deg, rgba(239,68,68,0.42) 0%, rgba(249,115,22,0.2) 55%, transparent 100%)'
+                            : simPh <= -0.4
+                              ? 'linear-gradient(180deg, rgba(139,92,246,0.38) 0%, rgba(109,40,217,0.18) 60%, transparent 100%)'
+                              : 'linear-gradient(180deg, rgba(71,85,105,0.48) 0%, rgba(120,113,108,0.22) 60%, transparent 100%)',
+                          zIndex: 6, pointerEvents: 'none', transition: 'all 0.5s ease',
+                        }} />
+                        <div style={{
+                          position: 'absolute', top: 76, left: '50%', transform: 'translateX(-50%)',
+                          zIndex: 15, pointerEvents: 'none',
+                          background: 'rgba(15, 23, 42, 0.8)', backdropFilter: 'blur(8px)',
+                          border: `1px solid ${simTemp >= 2 ? '#f87171' : simPh <= -0.4 ? '#c084fc' : '#94a3b8'}`,
+                          color: '#ffffff', borderRadius: 9999, padding: '4px 14px',
+                          fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.03em', whiteSpace: 'nowrap',
+                          boxShadow: '0 4px 16px rgba(0,0,0,0.35)',
+                        }}>
+                          {simTemp >= 2
+                            ? 'SIMULASI HEATWAVE · Risiko Coral Bleaching & Penurunan DO'
+                            : simPh <= -0.4
+                              ? 'SIMULASI ASIDIFIKASI · pH Menurun Ekstrem'
+                              : 'SIMULASI BADAI & LIMPASAN · Kekeruhan Meningkat'}
+                        </div>
+                      </>
+                    )}
 
-                  {/* === MINIMALIST SKY & SURFACE WAVE (NEAL.FUN STYLE) === */}
-                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 64, background: '#f0f9ff', zIndex: 3 }} />
+                    {/* === MINIMALIST SKY & SURFACE WAVE (NEAL.FUN STYLE) === */}
+                    <div style={{
+                      position: 'absolute', top: 0, left: 0, right: 0, height: 64,
+                      background: nightMode
+                        ? 'linear-gradient(180deg, #020617 0%, #0f172a 100%)'
+                        : simMode && simTurb >= 5 ? '#e2e8f0' : '#f0f9ff',
+                      zIndex: 3, transition: 'background 0.5s ease', overflow: 'hidden'
+                    }}>
+                      {nightMode && (
+                        <>
+                          {/* Glowing Moon */}
+                          <div style={{
+                            position: 'absolute', right: '14%', top: 10, width: 28, height: 28, borderRadius: '50%',
+                            background: 'radial-gradient(circle at 35% 35%, #fef9c3, #fde047)',
+                            boxShadow: '0 0 18px rgba(253, 224, 71, 0.7)',
+                          }} />
+                          {[8, 16, 24, 33, 42, 52, 61, 70, 79, 92].map((leftPct, i) => (
+                            <span key={i} style={{
+                              position: 'absolute', left: `${leftPct}%`, top: `${8 + (i % 4) * 9}px`,
+                              width: i % 3 === 0 ? 3 : 2, height: i % 3 === 0 ? 3 : 2, borderRadius: '50%',
+                              background: '#f8fafc', boxShadow: '0 0 6px rgba(255,255,255,0.95)',
+                              opacity: 0.75 + (i % 3) * 0.1
+                            }} />
+                          ))}
+                        </>
+                      )}
+                    </div>
 
-                  {/* === WATER SURFACE WAVE === */}
-                  <div style={{ position: 'absolute', top: 44, left: 0, width: '100%', height: 24, zIndex: 4 }}>
-                    <svg viewBox="0 0 1440 24" style={{ width: '100%', height: '100%' }} preserveAspectRatio="none">
-                      <path fill="#38bdf8" fillOpacity="0.45" d="M0,8 C240,0 480,16 720,8 C960,0 1200,16 1440,8 L1440,24 L0,24 Z">
-                        <animate attributeName="d" dur="4.5s" repeatCount="indefinite"
-                          values="M0,8 C240,0 480,16 720,8 C960,0 1200,16 1440,8 L1440,24 L0,24 Z;
+                    {/* === WATER SURFACE WAVE === */}
+                    <div style={{ position: 'absolute', top: 44, left: 0, width: '100%', height: 24, zIndex: 4 }}>
+                      <svg viewBox="0 0 1440 24" style={{ width: '100%', height: '100%' }} preserveAspectRatio="none">
+                        <path fill={simMode && simTemp >= 2 ? '#fb923c' : simMode && simPh <= -0.4 ? '#c084fc' : simMode && simTurb >= 5 ? '#94a3b8' : '#38bdf8'} fillOpacity="0.45" d="M0,8 C240,0 480,16 720,8 C960,0 1200,16 1440,8 L1440,24 L0,24 Z">
+                          <animate attributeName="d" dur={simMode && simTurb >= 5 ? '1.8s' : '4.5s'} repeatCount="indefinite"
+                            values="M0,8 C240,0 480,16 720,8 C960,0 1200,16 1440,8 L1440,24 L0,24 Z;
                                   M0,8 C240,16 480,0 720,8 C960,16 1200,0 1440,8 L1440,24 L0,24 Z;
                                   M0,8 C240,0 480,16 720,8 C960,0 1200,16 1440,8 L1440,24 L0,24 Z"/>
-                      </path>
-                      <path fill="#0ea5e9" d="M0,14 C360,5 720,21 1080,14 C1260,10 1380,18 1440,14 L1440,24 L0,24 Z">
-                        <animate attributeName="d" dur="3.4s" repeatCount="indefinite"
-                          values="M0,14 C360,5 720,21 1080,14 C1260,10 1380,18 1440,14 L1440,24 L0,24 Z;
+                        </path>
+                        <path fill={simMode && simTemp >= 2 ? '#f97316' : simMode && simPh <= -0.4 ? '#a855f7' : simMode && simTurb >= 5 ? '#64748b' : '#0ea5e9'} d="M0,14 C360,5 720,21 1080,14 C1260,10 1380,18 1440,14 L1440,24 L0,24 Z">
+                          <animate attributeName="d" dur={simMode && simTurb >= 5 ? '1.4s' : '3.4s'} repeatCount="indefinite"
+                            values="M0,14 C360,5 720,21 1080,14 C1260,10 1380,18 1440,14 L1440,24 L0,24 Z;
                                   M0,14 C360,21 720,5 1080,14 C1260,18 1380,10 1440,14 L1440,24 L0,24 Z;
                                   M0,14 C360,5 720,21 1080,14 C1260,10 1380,18 1440,14 L1440,24 L0,24 Z"/>
-                      </path>
-                    </svg>
-                  </div>
+                        </path>
+                      </svg>
+                    </div>
 
-                  {/* === RISING BUBBLES & DEEP-SEA MARINE SNOW === */}
-                  <div style={{ position: 'absolute', inset: 0, zIndex: 3, pointerEvents: 'none', overflow: 'hidden' }}>
-                    {[8, 17, 29, 44, 52, 63, 75, 88].map((leftPct, i) => (
-                      <div key={`b-${i}`} style={{
-                        position: 'absolute',
-                        left: `${leftPct}%`,
-                        bottom: `${10 + (i % 4) * 18}%`,
-                        width: 5 + (i % 3) * 3,
-                        height: 5 + (i % 3) * 3,
-                        borderRadius: '50%',
-                        border: '1px solid rgba(255,255,255,0.45)',
-                        background: 'rgba(255,255,255,0.12)',
-                        animation: `bubbleRise ${4 + (i % 4) * 1.4}s linear ${i * 0.6}s infinite`,
-                      }} />
-                    ))}
-                    {[14, 24, 38, 49, 61, 72, 82, 91].map((leftPct, i) => (
-                      <div key={`p-${i}`} style={{
-                        position: 'absolute',
-                        left: `${leftPct}%`,
-                        top: `${58 + (i % 5) * 8}%`,
-                        width: 3,
-                        height: 3,
-                        borderRadius: '50%',
-                        background: i % 2 === 0 ? 'rgba(56, 189, 248, 0.7)' : 'rgba(167, 243, 208, 0.65)',
-                        boxShadow: '0 0 8px rgba(56, 189, 248, 0.85)',
-                        animation: `float ${2.8 + (i % 3) * 0.9}s ease-in-out ${i * 0.4}s infinite alternate`,
-                      }} />
-                    ))}
-                  </div>
+                    {/* === RISING BUBBLES & DEEP-SEA MARINE SNOW === */}
+                    <div style={{ position: 'absolute', inset: 0, zIndex: 3, pointerEvents: 'none', overflow: 'hidden' }}>
+                      {[8, 17, 29, 44, 52, 63, 75, 88].map((leftPct, i) => (
+                        <div key={`b-${i}`} style={{
+                          position: 'absolute',
+                          left: `${leftPct}%`,
+                          bottom: `${10 + (i % 4) * 18}%`,
+                          width: 5 + (i % 3) * 3,
+                          height: 5 + (i % 3) * 3,
+                          borderRadius: '50%',
+                          border: '1px solid rgba(255,255,255,0.45)',
+                          background: 'rgba(255,255,255,0.12)',
+                          animation: `bubbleRise ${4 + (i % 4) * 1.4}s linear ${i * 0.6}s infinite`,
+                        }} />
+                      ))}
+                      {[14, 24, 38, 49, 61, 72, 82, 91].map((leftPct, i) => (
+                        <div key={`p-${i}`} style={{
+                          position: 'absolute',
+                          left: `${leftPct}%`,
+                          top: `${58 + (i % 5) * 8}%`,
+                          width: 3,
+                          height: 3,
+                          borderRadius: '50%',
+                          background: i % 2 === 0 ? 'rgba(56, 189, 248, 0.7)' : 'rgba(167, 243, 208, 0.65)',
+                          boxShadow: '0 0 8px rgba(56, 189, 248, 0.85)',
+                          animation: `float ${2.8 + (i % 3) * 0.9}s ease-in-out ${i * 0.4}s infinite alternate`,
+                        }} />
+                      ))}
+                    </div>
 
-                  {/* === NEAL.FUN-STYLE VERTICAL DEPTH RULER (ALIGNED TO EXACT DEPTHS) === */}
-                  <div style={{
-                    position: 'absolute', top: 64, right: 18, bottom: 20, width: 115, zIndex: 12,
-                    pointerEvents: 'none', borderRight: '1px dashed rgba(255,255,255,0.2)'
-                  }}>
-                    {[
-                      { label: '0 METER', top: 10 },
-                      { label: '5 METER', top: 164 },
-                      { label: '15 METER', top: 318 },
-                      { label: '30 METER', top: 472 },
-                      { label: '1.000 METER', top: 720 },
-                      { label: '4.000 METER', top: 1120 },
-                      { label: '10.924 METER', top: 1710 },
-                    ].map(({ label, top }) => (
-                      <div key={label} style={{ position: 'absolute', top, right: 0, display: 'flex', alignItems: 'center', gap: 5, paddingRight: 10 }}>
-                        <span style={{ fontSize: '0.6rem', fontWeight: 700, color: 'rgba(255,255,255,0.65)', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>{label}</span>
-                        <span style={{ width: 7, height: 1, background: 'rgba(255,255,255,0.45)', display: 'inline-block' }} />
-                      </div>
-                    ))}
-                  </div>
+                    {/* === NEAL.FUN-STYLE VERTICAL DEPTH RULER (ALIGNED TO EXACT DEPTHS) === */}
+                    <div style={{
+                      position: 'absolute', top: 64, right: 26, bottom: 20, width: 120, zIndex: 12,
+                      pointerEvents: 'none', borderRight: '1px dashed rgba(255,255,255,0.2)'
+                    }}>
+                      {[
+                        { label: '0 METER', top: 10 },
+                        { label: '5 METER', top: 164 },
+                        { label: '15 METER', top: 318 },
+                        { label: '30 METER', top: 472 },
+                        { label: '1.000 METER', top: 720 },
+                        { label: '4.000 METER', top: 1120 },
+                        { label: '10.924 METER', top: 1710 },
+                      ].map(({ label, top }) => (
+                        <div key={label} style={{ position: 'absolute', top, right: 0, display: 'flex', alignItems: 'center', gap: 5, paddingRight: 10 }}>
+                          <span style={{ fontSize: '0.6rem', fontWeight: 700, color: 'rgba(255,255,255,0.65)', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>{label}</span>
+                          <span style={{ width: 7, height: 1, background: 'rgba(255,255,255,0.45)', display: 'inline-block' }} />
+                        </div>
+                      ))}
+                    </div>
 
-                  {/* === SEAMLESS DEPTH ZONES === */}
-                  {DEPTH_LAYERS.map((layer, idx) => {
-                    const top = 64 + idx * 154;
-                    const isSelected = selectedLayer === layer.id;
-                    const layerSensors = sensorsByDepth[layer.id] || [];
-                    const layerBiota = BIOTA_BY_DEPTH[layer.id] || [];
-                    const turbOpacity = getTurbidityOpacity(simMode ? currentTurbidity + simTemp * 2 : currentTurbidity);
+                    {/* === SEAMLESS DEPTH ZONES === */}
+                    {DEPTH_LAYERS.map((layer, idx) => {
+                      const top = 64 + idx * 154;
+                      const isSelected = selectedLayer === layer.id;
+                      const layerSensors = sensorsByDepth[layer.id] || [];
+                      const layerBiota = BIOTA_BY_DEPTH[layer.id] || [];
+                      const turbOpacity = getTurbidityOpacity(simMode ? currentTurbidity + simTemp * 2 : currentTurbidity);
 
-                    return (
-                      <div key={layer.id}
-                        onClick={() => setSelectedLayer(isSelected ? null : layer.id)}
-                        style={{
-                          position: 'absolute', top, left: 0, right: 0, height: 154,
-                          background: isSelected
-                            ? 'radial-gradient(ellipse at 50% 50%, rgba(56, 189, 248, 0.16) 0%, rgba(14, 165, 233, 0.05) 65%, transparent 100%)'
-                            : 'transparent',
-                          cursor: 'pointer',
-                          transition: 'background 0.3s ease',
-                          zIndex: isSelected ? 10 : 5 + idx,
-                        }}>
-
-                        {/* Turbidity haze */}
-                        <div style={{ position: 'absolute', inset: 0, background: `rgba(139,119,80,${turbOpacity * (idx + 1) * 0.1})`, pointerEvents: 'none' }} />
-
-                        {/* Clean Zone Tag */}
-                        <div style={{ position: 'absolute', left: 16, top: 12, display: 'flex', alignItems: 'center', gap: 6, zIndex: 7 }}>
-                          <div style={{
-                            background: isSelected ? 'rgba(14, 165, 233, 0.9)' : 'rgba(2, 6, 23, 0.35)',
-                            backdropFilter: 'blur(8px)',
-                            padding: '4px 12px', borderRadius: 9999,
-                            fontSize: '0.7rem', fontWeight: 700, color: '#ffffff',
-                            border: isSelected ? '1px solid rgba(255,255,255,0.75)' : '1px solid rgba(255,255,255,0.14)',
-                            letterSpacing: '0.02em',
-                            transition: 'all 0.25s ease'
+                      return (
+                        <div key={layer.id}
+                          onClick={() => setSelectedLayer(isSelected ? null : layer.id)}
+                          style={{
+                            position: 'absolute', top, left: 0, right: 0, height: 154,
+                            background: isSelected
+                              ? 'radial-gradient(ellipse at 50% 50%, rgba(56, 189, 248, 0.16) 0%, rgba(14, 165, 233, 0.05) 65%, transparent 100%)'
+                              : 'transparent',
+                            cursor: 'pointer',
+                            transition: 'background 0.3s ease',
+                            zIndex: isSelected ? 10 : 5 + idx,
                           }}>
-                            {layer.label} · {layer.range}
+
+                          {/* Turbidity haze */}
+                          <div style={{ position: 'absolute', inset: 0, background: `rgba(139,119,80,${turbOpacity * (idx + 1) * 0.1})`, pointerEvents: 'none' }} />
+
+                          {/* Clean Zone Tag */}
+                          <div style={{ position: 'absolute', left: 16, top: 12, display: 'flex', alignItems: 'center', gap: 6, zIndex: 7 }}>
+                            <div style={{
+                              background: isSelected ? 'rgba(14, 165, 233, 0.9)' : 'rgba(2, 6, 23, 0.35)',
+                              backdropFilter: 'blur(8px)',
+                              padding: '4px 12px', borderRadius: 9999,
+                              fontSize: '0.7rem', fontWeight: 700, color: '#ffffff',
+                              border: isSelected ? '1px solid rgba(255,255,255,0.75)' : '1px solid rgba(255,255,255,0.14)',
+                              letterSpacing: '0.02em',
+                              transition: 'all 0.25s ease'
+                            }}>
+                              {layer.label} · {layer.range}
+                            </div>
+                            {layerSensors.length > 0 && (
+                              <div style={{
+                                background: 'rgba(255, 255, 255, 0.14)', backdropFilter: 'blur(6px)',
+                                padding: '3px 9px', borderRadius: 9999,
+                                fontSize: '0.65rem', fontWeight: 600, color: '#f0f9ff',
+                                border: '1px solid rgba(255,255,255,0.18)'
+                              }}>
+                                {layerSensors.length} sensor
+                              </div>
+                            )}
                           </div>
+
+                          {/* Clean Circular Sensor HI Badges (Left) */}
                           {layerSensors.length > 0 && (
                             <div style={{
-                              background: 'rgba(255, 255, 255, 0.14)', backdropFilter: 'blur(6px)',
-                              padding: '3px 9px', borderRadius: 9999,
-                              fontSize: '0.65rem', fontWeight: 600, color: '#f0f9ff',
-                              border: '1px solid rgba(255,255,255,0.18)'
+                              position: 'absolute', left: 16, width: '24%', top: 44, bottom: 8,
+                              display: 'flex', gap: 8, flexWrap: 'wrap', alignContent: 'flex-start',
+                              overflowY: 'auto', scrollbarWidth: 'none', zIndex: 7
                             }}>
-                              {layerSensors.length} sensor
+                              {layerSensors.map((s) => {
+                                const hi = s.latest_reading?.health_index || 75;
+                                const adjHi = simMode ? Math.max(0, Math.round(hi - simTemp * 8)) : Math.round(hi);
+                                const c = getHealthColor(adjHi);
+                                const isAlertHi = adjHi < 70;
+                                return (
+                                  <div key={s.sensor_id}
+                                    title={`${s.nama_lokasi}\n${s.sensor_id}\nHI: ${adjHi}/100`}
+                                    style={{
+                                      width: 34, height: 34, borderRadius: '50%',
+                                      background: c,
+                                      border: '1.5px solid rgba(255,255,255,0.9)',
+                                      boxShadow: isAlertHi ? `0 0 0 3px ${c}44, 0 2px 6px rgba(0,0,0,0.22)` : '0 2px 6px rgba(0,0,0,0.2)',
+                                      display: 'flex', flexDirection: 'column',
+                                      alignItems: 'center', justifyContent: 'center', color: '#fff',
+                                      cursor: 'help', flexShrink: 0, transition: 'transform 0.15s ease'
+                                    }}>
+                                    <span style={{ fontSize: '0.42rem', fontWeight: 700, lineHeight: 1, opacity: 0.9 }}>HI</span>
+                                    <span style={{ fontSize: '0.66rem', fontWeight: 800, lineHeight: 1.05 }}>{adjHi}</span>
+                                  </div>
+                                );
+                              })}
                             </div>
                           )}
+
+                          {/* === BIOTA 3D MODELS — Spacious Natural Deep-Sea Staging === */}
+                          {layerBiota.map((biotaName, bi) => {
+                            const modelSrc = MODEL_MAP[biotaName];
+                            const totalBiota = layerBiota.length;
+                            const xPct = 28 + ((bi + 0.5) / Math.max(1, totalBiota)) * 60;
+                            const yPos = 28 + (bi % 2) * 32;
+                            const size = modelSrc ? 76 : 44;
+                            const floatDur = 2.6 + (bi % 4) * 0.7;
+                            const floatDelay = bi * 0.45;
+                            return (
+                              <div key={biotaName} style={{
+                                position: 'absolute',
+                                left: `${xPct}%`,
+                                top: yPos,
+                                width: size,
+                                height: size,
+                                zIndex: 8,
+                                cursor: 'pointer',
+                                animation: `float ${floatDur * 0.65}s ease-in-out ${floatDelay}s infinite alternate`,
+                                filter: idx >= 2 ? `brightness(${0.94 - idx * 0.06}) drop-shadow(0 6px 14px rgba(0,0,0,0.45))` : 'drop-shadow(0 6px 12px rgba(0,0,0,0.28))',
+                                transition: 'transform 0.25s ease',
+                              }}
+                                onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.18)'; }}
+                                onMouseMove={(e) => {
+                                  e.stopPropagation();
+                                  setHoveredBiota({ name: biotaName, ...BIOTA_INFO[biotaName], x: e.clientX, y: e.clientY });
+                                }}
+                                onMouseLeave={(e) => {
+                                  e.currentTarget.style.transform = 'scale(1)';
+                                  setHoveredBiota(null);
+                                }}>
+                                {modelSrc ? (
+                                  <DigitalTwinModelViewer src={modelSrc} isPlaying={true} />
+                                ) : (
+                                  <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <Fish size={20} color="rgba(255,255,255,0.85)" />
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+
                         </div>
+                      );
+                    })}
 
-                        {/* Clean Circular Sensor HI Badges (Left) */}
-                        {layerSensors.length > 0 && (
-                          <div style={{
-                            position: 'absolute', left: 16, width: '24%', top: 44, bottom: 8,
-                            display: 'flex', gap: 8, flexWrap: 'wrap', alignContent: 'flex-start',
-                            overflowY: 'auto', scrollbarWidth: 'none', zIndex: 7
-                          }}>
-                            {layerSensors.map((s) => {
-                              const hi = s.latest_reading?.health_index || 75;
-                              const adjHi = simMode ? Math.max(0, Math.round(hi - simTemp * 8)) : Math.round(hi);
-                              const c = getHealthColor(adjHi);
-                              const isAlertHi = adjHi < 70;
-                              return (
-                                <div key={s.sensor_id}
-                                  title={`${s.nama_lokasi}\n${s.sensor_id}\nHI: ${adjHi}/100`}
-                                  style={{
-                                    width: 34, height: 34, borderRadius: '50%',
-                                    background: c,
-                                    border: '1.5px solid rgba(255,255,255,0.9)',
-                                    boxShadow: isAlertHi ? `0 0 0 3px ${c}44, 0 2px 6px rgba(0,0,0,0.22)` : '0 2px 6px rgba(0,0,0,0.2)',
-                                    display: 'flex', flexDirection: 'column',
-                                    alignItems: 'center', justifyContent: 'center', color: '#fff',
-                                    cursor: 'help', flexShrink: 0, transition: 'transform 0.15s ease'
-                                  }}>
-                                  <span style={{ fontSize: '0.42rem', fontWeight: 700, lineHeight: 1, opacity: 0.9 }}>HI</span>
-                                  <span style={{ fontSize: '0.66rem', fontWeight: 800, lineHeight: 1.05 }}>{adjHi}</span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-
-                        {/* === BIOTA 3D MODELS — Spacious Natural Deep-Sea Staging === */}
-                        {layerBiota.map((biotaName, bi) => {
-                          const modelSrc = MODEL_MAP[biotaName];
-                          const totalBiota = layerBiota.length;
-                          const xPct = 28 + ((bi + 0.5) / Math.max(1, totalBiota)) * 60;
-                          const yPos = 28 + (bi % 2) * 32;
-                          const size = modelSrc ? 76 : 44;
-                          const floatDur = 2.6 + (bi % 4) * 0.7;
-                          const floatDelay = bi * 0.45;
-                          return (
-                            <div key={biotaName} style={{
-                              position: 'absolute',
-                              left: `${xPct}%`,
-                              top: yPos,
-                              width: size,
-                              height: size,
-                              zIndex: 8,
-                              cursor: 'pointer',
-                              animation: `float ${floatDur * 0.65}s ease-in-out ${floatDelay}s infinite alternate`,
-                              filter: idx >= 2 ? `brightness(${0.94 - idx * 0.06}) drop-shadow(0 6px 14px rgba(0,0,0,0.45))` : 'drop-shadow(0 6px 12px rgba(0,0,0,0.28))',
-                              transition: 'transform 0.25s ease',
-                            }}
-                            onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.18)'; }}
-                            onMouseMove={(e) => {
-                              e.stopPropagation();
-                              setHoveredBiota({ name: biotaName, ...BIOTA_INFO[biotaName], x: e.clientX, y: e.clientY });
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.transform = 'scale(1)';
-                              setHoveredBiota(null);
-                            }}>
-                              {modelSrc ? (
-                                <DigitalTwinModelViewer src={modelSrc} isPlaying={true} />
-                              ) : (
-                                <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                  <Fish size={20} color="rgba(255,255,255,0.85)" />
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-
-                      </div>
-                    );
-                  })}
-
-                  {/* === BUBBLE PARTICLES === */}
-                  {[8, 20, 35, 50, 65, 78, 90].map((xPct, i) => (
-                    <div key={i} style={{
-                      position: 'absolute', left: `${xPct}%`, bottom: 60 + (i % 3) * 80,
-                      width: 5 + (i % 3) * 3, height: 5 + (i % 3) * 3,
-                      borderRadius: '50%', background: 'rgba(255,255,255,0.35)',
-                      border: '1px solid rgba(255,255,255,0.5)',
-                      zIndex: 8, pointerEvents: 'none',
-                      animation: `bubbleRise ${3 + i * 0.6}s ease-in ${i * 0.7}s infinite`,
-                    }} />
-                  ))}
-
-                  {/* === DEEP SEA ZONES (200m - 10.924m) === */}
-                  {/* 1. Zona Senja (200m - 1.000m) */}
-                  <div style={{ position: 'absolute', top: 720, left: 0, right: 0, height: 340, zIndex: 6 }}>
-                    <div style={{ position: 'absolute', left: 18, top: 18, background: 'rgba(2,6,23,0.45)', backdropFilter: 'blur(6px)', padding: '4px 12px', borderRadius: 9999, fontSize: '0.7rem', fontWeight: 700, color: '#bae6fd', border: '1px solid rgba(255,255,255,0.14)', pointerEvents: 'none' }}>
-                      Zona Senja (Twilight) · 200m – 1.000m
-                    </div>
-                    <div style={{ position: 'absolute', left: 18, top: 52, fontSize: '0.75rem', color: 'rgba(186,230,253,0.75)', maxWidth: 340, lineHeight: 1.5, pointerEvents: 'none' }}>
-                      Cahaya matahari mulai menghilang sepenuhnya. Biota laut dalam mulai bermigrasi naik-turun di zona ini.
-                    </div>
-                    {/* 3D Pelagic & Twilight Creatures */}
-                    {[
-                      { name: 'Paus Biru', left: '34%', top: 95, size: 120 },
-                      { name: 'Ikan Todak', left: '60%', top: 145, size: 90 },
-                      { name: 'Ubur-ubur Kotak', left: '78%', top: 85, size: 78 },
-                    ].map((item, i) => MODEL_MAP[item.name] && (
-                      <div key={item.name} style={{
-                        position: 'absolute', left: item.left, top: item.top, width: item.size, height: item.size,
-                        animation: `float ${3 + i * 0.7}s ease-in-out infinite alternate`,
-                        filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.45))', cursor: 'pointer'
-                      }}
-                      onMouseMove={(e) => { e.stopPropagation(); setHoveredBiota({ name: item.name, ...BIOTA_INFO[item.name], x: e.clientX, y: e.clientY }); }}
-                      onMouseLeave={() => setHoveredBiota(null)}>
-                        <DigitalTwinModelViewer src={MODEL_MAP[item.name]} isPlaying={true} />
-                      </div>
+                    {/* === BUBBLE PARTICLES === */}
+                    {[8, 20, 35, 50, 65, 78, 90].map((xPct, i) => (
+                      <div key={i} style={{
+                        position: 'absolute', left: `${xPct}%`, bottom: 60 + (i % 3) * 80,
+                        width: 5 + (i % 3) * 3, height: 5 + (i % 3) * 3,
+                        borderRadius: '50%', background: 'rgba(255,255,255,0.35)',
+                        border: '1px solid rgba(255,255,255,0.5)',
+                        zIndex: 8, pointerEvents: 'none',
+                        animation: `bubbleRise ${3 + i * 0.6}s ease-in ${i * 0.7}s infinite`,
+                      }} />
                     ))}
-                  </div>
 
-                  {/* 2. Zona Tengah Malam & Abisal (1.000m - 4.000m) */}
-                  <div style={{ position: 'absolute', top: 1120, left: 0, right: 0, height: 360, zIndex: 7 }}>
-                    <div style={{ position: 'absolute', left: 18, top: 18, background: 'rgba(2,6,23,0.55)', backdropFilter: 'blur(6px)', padding: '4px 12px', borderRadius: 9999, fontSize: '0.7rem', fontWeight: 700, color: '#7dd3fc', border: '1px solid rgba(255,255,255,0.12)', pointerEvents: 'none' }}>
-                      Zona Abisal · 1.000m – 4.000m
-                    </div>
-                    <div style={{ position: 'absolute', left: 18, top: 52, fontSize: '0.75rem', color: 'rgba(148,163,184,0.85)', maxWidth: 350, lineHeight: 1.5, pointerEvents: 'none' }}>
-                      Suhu air mendekati 2°C dengan tekanan sangat tinggi. Hanya spesies laut dalam beradaptasi ekstrem yang bertahan di sini.
-                    </div>
-                    {/* 3D Abyssal Creatures */}
-                    {[
-                      { name: 'Ikan Sungut Ganda (Anglerfish)', left: '38%', top: 130, size: 95 },
-                      { name: 'Hiu Goblin', left: '66%', top: 155, size: 110 },
-                    ].map((item, i) => MODEL_MAP[item.name] && (
-                      <div key={item.name} style={{
-                        position: 'absolute', left: item.left, top: item.top, width: item.size, height: item.size,
-                        animation: `float ${3.4 + i * 0.8}s ease-in-out infinite alternate`,
-                        filter: 'brightness(0.9) drop-shadow(0 10px 20px rgba(0,0,0,0.65))', cursor: 'pointer'
-                      }}
-                      onMouseMove={(e) => { e.stopPropagation(); setHoveredBiota({ name: item.name, ...BIOTA_INFO[item.name], x: e.clientX, y: e.clientY }); }}
-                      onMouseLeave={() => setHoveredBiota(null)}>
-                        <DigitalTwinModelViewer src={MODEL_MAP[item.name]} isPlaying={true} />
+                    {/* === DEEP SEA ZONES (200m - 10.924m) === */}
+                    {/* 1. Zona Senja (200m - 1.000m) */}
+                    <div style={{ position: 'absolute', top: 720, left: 0, right: 0, height: 340, zIndex: 6 }}>
+                      <div style={{ position: 'absolute', left: 18, top: 18, background: 'rgba(2,6,23,0.45)', backdropFilter: 'blur(6px)', padding: '4px 12px', borderRadius: 9999, fontSize: '0.7rem', fontWeight: 700, color: '#bae6fd', border: '1px solid rgba(255,255,255,0.14)', pointerEvents: 'none' }}>
+                        Zona Senja (Twilight) · 200m – 1.000m
                       </div>
-                    ))}
-                  </div>
-
-                  {/* 3. Dasar Palung Terdalam & Kapal Selam Riset (10.924 METERS DEEP) */}
-                  <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 320, zIndex: 8 }}>
-                    <div style={{ position: 'absolute', left: 18, top: 16, background: 'rgba(15, 23, 42, 0.78)', backdropFilter: 'blur(8px)', padding: '6px 14px', borderRadius: 9999, fontSize: '0.75rem', fontWeight: 800, color: '#38bdf8', border: '1px solid rgba(56,189,248,0.38)', pointerEvents: 'none' }}>
-                      🔱 Dasar Palung Terdalam · 10.924 METERS DEEP
+                      <div style={{ position: 'absolute', left: 18, top: 52, fontSize: '0.75rem', color: 'rgba(186,230,253,0.75)', maxWidth: 340, lineHeight: 1.5, pointerEvents: 'none' }}>
+                        Cahaya matahari mulai menghilang sepenuhnya. Biota laut dalam mulai bermigrasi naik-turun di zona ini.
+                      </div>
+                      {/* 3D Pelagic & Twilight Creatures (200m - 1.000m) */}
+                      {[
+                        { name: 'Paus Biru', left: '34%', top: 95, size: 120 },
+                        { name: 'Ikan Todak', left: '60%', top: 145, size: 90 },
+                        { name: 'Hiu Goblin', left: '78%', top: 85, size: 98 },
+                      ].map((item, i) => MODEL_MAP[item.name] && (
+                        <div key={item.name} style={{
+                          position: 'absolute', left: item.left, top: item.top, width: item.size, height: item.size,
+                          animation: `float ${3 + i * 0.7}s ease-in-out infinite alternate`,
+                          filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.45))', cursor: 'pointer'
+                        }}
+                          onMouseMove={(e) => { e.stopPropagation(); setHoveredBiota({ name: item.name, ...BIOTA_INFO[item.name], x: e.clientX, y: e.clientY }); }}
+                          onMouseLeave={() => setHoveredBiota(null)}>
+                          <DigitalTwinModelViewer src={MODEL_MAP[item.name]} isPlaying={true} />
+                        </div>
+                      ))}
                     </div>
-                    <div style={{ position: 'absolute', left: 18, top: 52, fontSize: '0.75rem', color: '#94a3b8', maxWidth: 360, lineHeight: 1.5, pointerEvents: 'none' }}>
-                      Tekanan mencapai ~1.100 atmosfer. Kapal selam riset laut dalam menyelam hingga dasar palung untuk memetakan ekosistem ekstrem.
+
+                    {/* 2. Zona Tengah Malam & Abisal (1.000m - 4.000m) */}
+                    <div style={{ position: 'absolute', top: 1120, left: 0, right: 0, height: 360, zIndex: 7 }}>
+                      <div style={{ position: 'absolute', left: 18, top: 18, background: 'rgba(2,6,23,0.55)', backdropFilter: 'blur(6px)', padding: '4px 12px', borderRadius: 9999, fontSize: '0.7rem', fontWeight: 700, color: '#7dd3fc', border: '1px solid rgba(255,255,255,0.12)', pointerEvents: 'none' }}>
+                        Zona Abisal · 1.000m – 4.000m
+                      </div>
+                      <div style={{ position: 'absolute', left: 18, top: 52, fontSize: '0.75rem', color: 'rgba(148,163,184,0.85)', maxWidth: 350, lineHeight: 1.5, pointerEvents: 'none' }}>
+                        Suhu air mendekati 2°C dengan tekanan sangat tinggi. Hanya spesies laut dalam beradaptasi ekstrem yang bertahan di sini.
+                      </div>
+                      {/* 3D Abyssal Creatures */}
+                      {[
+                        { name: 'Ikan Sungut Ganda (Anglerfish)', left: '38%', top: 130, size: 72 },
+                        { name: 'Hiu Goblin', left: '66%', top: 155, size: 88 },
+                      ].map((item, i) => MODEL_MAP[item.name] && (
+                        <div key={item.name} style={{
+                          position: 'absolute', left: item.left, top: item.top, width: item.size, height: item.size,
+                          animation: `float ${3.4 + i * 0.8}s ease-in-out infinite alternate`,
+                          filter: 'brightness(0.9) drop-shadow(0 10px 20px rgba(0,0,0,0.65))', cursor: 'pointer'
+                        }}
+                          onMouseMove={(e) => { e.stopPropagation(); setHoveredBiota({ name: item.name, ...BIOTA_INFO[item.name], x: e.clientX, y: e.clientY }); }}
+                          onMouseLeave={() => setHoveredBiota(null)}>
+                          <DigitalTwinModelViewer src={MODEL_MAP[item.name]} isPlaying={true} />
+                        </div>
+                      ))}
                     </div>
 
-                    {/* 3D Research Submarine at the Abyssal Trench Floor */}
-                    <div style={{
-                      position: 'absolute',
-                      left: '44%',
-                      bottom: 42,
-                      width: 195,
-                      height: 165,
-                      zIndex: 9,
-                      animation: 'float 3.6s ease-in-out infinite alternate',
-                      filter: 'drop-shadow(0 14px 26px rgba(0,0,0,0.75))'
-                    }}>
-                      {/* Glowing Submarine Searchlight Cone */}
+                    {/* 3. Dasar Palung Terdalam & Kapal Selam Riset (10.924 METERS DEEP) */}
+                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 320, zIndex: 8 }}>
+                      <div style={{ position: 'absolute', left: 18, top: 16, background: 'rgba(15, 23, 42, 0.78)', backdropFilter: 'blur(8px)', padding: '6px 14px', borderRadius: 9999, fontSize: '0.75rem', fontWeight: 800, color: '#38bdf8', border: '1px solid rgba(56,189,248,0.38)', pointerEvents: 'none' }}>
+                        🔱 Dasar Palung Terdalam · 10.924 METERS DEEP
+                      </div>
+                      <div style={{ position: 'absolute', left: 18, top: 52, fontSize: '0.75rem', color: '#94a3b8', maxWidth: 360, lineHeight: 1.5, pointerEvents: 'none' }}>
+                        Tekanan mencapai ~1.100 atmosfer. Kapal selam riset laut dalam menyelam hingga dasar palung untuk memetakan ekosistem ekstrem.
+                      </div>
+
+                      {/* 3D Research Submarine at the Abyssal Trench Floor */}
                       <div style={{
                         position: 'absolute',
-                        left: -150,
-                        top: 64,
-                        width: 195,
-                        height: 120,
-                        background: 'linear-gradient(250deg, rgba(125,211,252,0.38) 0%, rgba(56,189,248,0.1) 55%, transparent 100%)',
-                        clipPath: 'polygon(100% 35%, 0% 0%, 0% 100%, 100% 55%)',
-                        pointerEvents: 'none',
-                        filter: 'blur(2px)'
-                      }} />
-                      <DigitalTwinModelViewer src={modelSubmarine} isPlaying={true} />
+                        left: '36%',
+                        bottom: 24,
+                        width: 340,
+                        height: 220,
+                        zIndex: 9,
+                        animation: 'float 3.6s ease-in-out infinite alternate',
+                        filter: 'drop-shadow(0 16px 32px rgba(0,0,0,0.8))'
+                      }}>
+                        {/* Glowing Submarine Searchlight Cone aligned to nose */}
+                        <svg
+                          viewBox="0 0 280 160"
+                          style={{
+                            position: 'absolute',
+                            left: -167,
+                            top: 56,
+                            width: 280,
+                            height: 160,
+                            pointerEvents: 'none',
+                            transform: 'rotate(-10deg)',
+                            transformOrigin: '262px 76px',
+                            zIndex: 1,
+                          }}
+                        >
+                          <defs>
+                            <linearGradient id="subBeamGrad" x1="100%" y1="50%" x2="0%" y2="50%">
+                              <stop offset="0%" stopColor="rgba(186, 230, 253, 0.65)" />
+                              <stop offset="35%" stopColor="rgba(125, 211, 252, 0.25)" />
+                              <stop offset="100%" stopColor="rgba(56, 189, 248, 0)" />
+                            </linearGradient>
+                            <radialGradient id="subHeadlight" cx="50%" cy="50%" r="50%">
+                              <stop offset="0%" stopColor="rgba(255, 255, 255, 0.95)" />
+                              <stop offset="50%" stopColor="rgba(125, 211, 252, 0.6)" />
+                              <stop offset="100%" stopColor="rgba(56, 189, 248, 0)" />
+                            </radialGradient>
+                            <filter id="beamBlur" x="-10%" y="-10%" width="120%" height="120%">
+                              <feGaussianBlur stdDeviation="4" />
+                            </filter>
+                          </defs>
+                          <polygon
+                            points="262,72 10,12 10,144 262,80"
+                            fill="url(#subBeamGrad)"
+                            filter="url(#beamBlur)"
+                          />
+                          <circle cx="262" cy="76" r="10" fill="url(#subHeadlight)" />
+                        </svg>
+                        <DigitalTwinModelViewer src={modelSubmarine} isPlaying={true} />
+                      </div>
+
+                      {/* Gelembung halus dari kapal selam */}
+                      {[48, 53, 58, 63].map((xPct, i) => (
+                        <div key={`sub-b-${i}`} style={{
+                          position: 'absolute', left: `${xPct}%`, bottom: 135 + (i % 2) * 20,
+                          width: 5 + (i % 2) * 3, height: 5 + (i % 2) * 3,
+                          borderRadius: '50%', background: 'rgba(125,211,252,0.4)', border: '1px solid rgba(186,230,253,0.6)',
+                          pointerEvents: 'none',
+                          animation: `bubbleRise ${3.2 + i * 0.7}s ease-in ${i * 0.5}s infinite`
+                        }} />
+                      ))}
+
+                      {/* 3D Rumput Laut (Seaweed) di Dasar Laut */}
+                      {[
+                        { src: modelSeaweed3, left: '6%', bottom: 22, width: 110, height: 130, flip: false },
+                        { src: modelSeaweed2, left: '16%', bottom: 18, width: 92, height: 112, flip: true },
+                        { src: modelSeaweed2, right: '14%', bottom: 20, width: 96, height: 118, flip: false },
+                        { src: modelSeaweed3, right: '4%', bottom: 24, width: 115, height: 135, flip: true },
+                      ].map((sw, idx) => (
+                        <div
+                          key={`seaweed-3d-${idx}`}
+                          style={{
+                            position: 'absolute',
+                            ...(sw.left ? { left: sw.left } : { right: sw.right }),
+                            bottom: sw.bottom,
+                            width: sw.width,
+                            height: sw.height,
+                            zIndex: 9,
+                            pointerEvents: 'none',
+                            transform: sw.flip ? 'scaleX(-1)' : undefined,
+                            filter: nightMode
+                              ? 'brightness(0.75) drop-shadow(0 6px 12px rgba(2,6,23,0.75))'
+                              : 'drop-shadow(0 6px 10px rgba(15,23,42,0.45))',
+                          }}
+                        >
+                          <DigitalTwinModelViewer src={sw.src} isPlaying={true} />
+                        </div>
+                      ))}
+
+                      {/* Dasar Laut Palung (Seabed Terrain) */}
+                      <svg viewBox="0 0 900 120" style={{ position: 'absolute', bottom: 0, left: 0, width: '100%', height: 120, pointerEvents: 'none' }} preserveAspectRatio="none">
+                        <path d="M0,65 Q140,42 290,68 T580,55 T900,72 L900,120 L0,120 Z" fill="#0f172a" />
+                        <path d="M0,86 Q210,70 440,90 T900,82 L900,120 L0,120 Z" fill="#1e293b" />
+                      </svg>
                     </div>
-
-                    {/* Gelembung halus dari kapal selam */}
-                    {[48, 53, 58, 63].map((xPct, i) => (
-                      <div key={`sub-b-${i}`} style={{
-                        position: 'absolute', left: `${xPct}%`, bottom: 135 + (i % 2) * 20,
-                        width: 5 + (i % 2) * 3, height: 5 + (i % 2) * 3,
-                        borderRadius: '50%', background: 'rgba(125,211,252,0.4)', border: '1px solid rgba(186,230,253,0.6)',
-                        pointerEvents: 'none',
-                        animation: `bubbleRise ${3.2 + i * 0.7}s ease-in ${i * 0.5}s infinite`
-                      }} />
-                    ))}
-
-                    {/* Dasar Laut Palung (Seabed Terrain) */}
-                    <svg viewBox="0 0 900 120" style={{ position: 'absolute', bottom: 0, left: 0, width: '100%', height: 120, pointerEvents: 'none' }} preserveAspectRatio="none">
-                      <path d="M0,65 Q140,42 290,68 T580,55 T900,72 L900,120 L0,120 Z" fill="#0f172a" />
-                      <path d="M0,86 Q210,70 440,90 T900,82 L900,120 L0,120 Z" fill="#1e293b" />
-                      <path d="M80,86 Q74,62 85,46 Q92,66 88,86 Z" fill="#0f766e" opacity="0.55" />
-                      <path d="M98,88 Q106,60 96,42 Q88,64 92,88 Z" fill="#115e59" opacity="0.65" />
-                      <path d="M740,84 Q732,56 746,40 Q752,62 748,84 Z" fill="#0f766e" opacity="0.55" />
-                      <path d="M760,86 Q770,62 758,44 Q750,66 754,86 Z" fill="#115e59" opacity="0.65" />
-                    </svg>
-                  </div>
                   </div>
                 </div>
               </div>
 
               {/* Right Column: Health Index & Detail Cards */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                
+
                 {/* 1. Health Index Radial Gauge Card */}
                 <div className="card" style={{ padding: '1.25rem', border: '1px solid #e2e8f0', borderRadius: '1rem', background: '#ffffff', boxShadow: '0 4px 16px rgba(0,0,0,0.02)' }}>
                   <div className="card-header" style={{ marginBottom: '1rem', paddingBottom: '0.5rem', borderBottom: '1px solid #f1f5f9' }}>
@@ -1048,7 +1183,7 @@ export default function DigitalTwinPage() {
                       <Heart size={16} color="#dc2626" /> Ocean Health Index
                     </h3>
                   </div>
-                  
+
                   <div style={{ textAlign: 'center' }}>
                     <div style={{
                       width: 120, height: 120, borderRadius: '50%', margin: '0 auto 0.75rem',
@@ -1119,9 +1254,9 @@ export default function DigitalTwinPage() {
                 </div>
 
               </div>
-              </div>
-              ); // End of IIFE return
-            })()}
+            </div>
+          ); // End of IIFE return
+        })()}
 
       </div>
 
@@ -1147,7 +1282,7 @@ export default function DigitalTwinPage() {
           <div style={{ fontSize: '0.75rem', fontStyle: 'italic', color: '#94a3b8', marginBottom: '0.75rem' }}>
             {hoveredBiota.ilmiah || 'Spesies Laut'}
           </div>
-          
+
           <div style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>
             Karakteristik
           </div>

@@ -298,11 +298,21 @@ export default function OperatorPage() {
                 gap: '1.25rem', 
                 flexWrap: 'wrap' 
               }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#023e8a', fontWeight: 700, fontSize: '0.8125rem' }}>
-                  <MapPin size={14} color="#023e8a" />
-                  <span>Filter</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexShrink: 0 }}>
+                  <div style={{
+                    width: 34, height: 34, borderRadius: '0.625rem',
+                    background: 'linear-gradient(135deg, #023e8a, #0077b6)',
+                    boxShadow: '0 4px 10px rgba(2, 62, 138, 0.2)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+                  }}>
+                    <MapPin size={17} color="#ffffff" />
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
+                    <span style={{ whiteSpace: 'nowrap', fontSize: '0.875rem', fontWeight: 800, color: '#023e8a', letterSpacing: '-0.01em' }}>Filter</span>
+                    <span style={{ whiteSpace: 'nowrap', fontSize: '0.6875rem', fontWeight: 600, color: '#64748b' }}>Wilayah &amp; Lokasi</span>
+                  </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '0.4rem', padding: '0.2rem 0.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', background: '#f8fafc', border: 'none', borderRadius: '0.45rem', padding: '0.3rem 0.65rem' }}>
                   <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b' }}>Provinsi:</span>
                   <select
                     value={filterProvinsi}
@@ -327,7 +337,7 @@ export default function OperatorPage() {
                   </select>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '0.4rem', padding: '0.2rem 0.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', background: '#f8fafc', border: 'none', borderRadius: '0.45rem', padding: '0.3rem 0.65rem' }}>
                   <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b' }}>Wilayah:</span>
                   <select
                     value={filterWilayah}

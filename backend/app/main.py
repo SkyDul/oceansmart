@@ -43,7 +43,7 @@ import httpx
 
 from app.database import engine, get_db, Base
 from app.models import Sensor, SensorReading, Alert, Biota, ConservationZone, CitizenReport, User
-from app.seeder import seed_database, THRESHOLDS, calculate_health_index, upsert_new_biota, upsert_operators
+from app.seeder import seed_database, THRESHOLDS, calculate_health_index, upsert_new_biota, upsert_operators, upsert_new_zones
 
 # -------------------- APP INIT --------------------
 
@@ -92,12 +92,28 @@ def startup():
             print("  [DB] Auto-migration: Added 'foto_url' column to 'users' table")
     except Exception as e:
         pass
+
+    # Auto-migration for citizen_reports columns
+    for col_sql in [
+        "ALTER TABLE citizen_reports ADD COLUMN wilayah VARCHAR(100) NULL",
+        "ALTER TABLE citizen_reports ADD COLUMN lokasi VARCHAR(200) NULL",
+        "ALTER TABLE citizen_reports ADD COLUMN catatan_operator TEXT NULL",
+        "ALTER TABLE citizen_reports ADD COLUMN verified_at DATETIME NULL",
+        "ALTER TABLE citizen_reports MODIFY COLUMN foto_url TEXT NULL",
+    ]:
+        try:
+            from sqlalchemy import text
+            with engine.begin() as conn:
+                conn.execute(text(col_sql))
+        except Exception:
+            pass
         
     db = next(get_db())
     try:
         seed_database(db)
         upsert_new_biota(db)
         upsert_operators(db)
+        upsert_new_zones(db)
         
         # Sync admin user credentials
         admin_acc = db.query(User).filter((User.email == "admin@oceansmart.id") | (User.nama == "oceansmart")).first()
@@ -971,6 +987,153 @@ def get_zones(db: Session = Depends(get_db)):
         }
         for z in zones
     ]
+
+
+# -------------------- CITIZEN REPORTS --------------------
+
+@app.get("/api/reports")
+def get_reports(
+    status: Optional[str] = Query(None),
+    wilayah: Optional[str] = Query(None),
+    db: Session = Depends(get_db),
+    x_user_role: Optional[str] = Header(None),
+    x_user_wilayah: Optional[str] = Header(None),
+):
+    """Get citizen/fishermen reports (filtered by wilayah for operator)."""
+    query = db.query(CitizenReport)
+    if x_user_role == "operator" and x_user_wilayah:
+        query = query.filter(CitizenReport.wilayah == x_user_wilayah)
+    elif wilayah and wilayah != "all":
+        query = query.filter(CitizenReport.wilayah == wilayah)
+
+    if status and status != "all":
+        query = query.filter(CitizenReport.status_verifikasi == status)
+
+    reports = query.order_by(desc(CitizenReport.created_at)).all()
+    return [
+        {
+            "id": r.id,
+            "laporan_id": r.laporan_id,
+            "pelapor": r.pelapor,
+            "wilayah": r.wilayah or "",
+            "lokasi": r.lokasi or "",
+            "lat": r.lat,
+            "lng": r.lng,
+            "kategori": r.kategori,
+            "deskripsi": r.deskripsi,
+            "foto_url": r.foto_url,
+            "status_verifikasi": r.status_verifikasi,
+            "catatan_operator": r.catatan_operator or "",
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+            "verified_at": r.verified_at.isoformat() if r.verified_at else None,
+        }
+        for r in reports
+    ]
+
+
+@app.post("/api/reports")
+def create_report(body: dict, db: Session = Depends(get_db)):
+    """Submit a new citizen/fisherman marine incident report."""
+    pelapor = (body.get("pelapor") or "").strip() or "Warga Pesisir"
+    kategori = (body.get("kategori") or "").strip()
+    deskripsi = (body.get("deskripsi") or "").strip()
+    if not kategori or not deskripsi:
+        raise HTTPException(status_code=400, detail="Kategori dan deskripsi laporan wajib diisi.")
+
+    custom_dt = None
+    if body.get("created_at"):
+        try:
+            custom_dt = datetime.fromisoformat(str(body.get("created_at")).replace("Z", ""))
+        except ValueError:
+            custom_dt = None
+
+    laporan_id = f"LPR-{int(datetime.utcnow().timestamp())}"
+    report = CitizenReport(
+        laporan_id=laporan_id,
+        pelapor=pelapor,
+        wilayah=body.get("wilayah") or "Pangandaran",
+        lokasi=(body.get("lokasi") or "").strip() or (body.get("wilayah") or "Pesisir Indonesia"),
+        lat=float(body.get("lat") if body.get("lat") is not None else -7.71),
+        lng=float(body.get("lng") if body.get("lng") is not None else 108.65),
+        kategori=kategori,
+        deskripsi=deskripsi,
+        foto_url=body.get("foto_url") or None,
+        status_verifikasi="menunggu_review",
+        **({"created_at": custom_dt} if custom_dt else {}),
+    )
+    db.add(report)
+    db.commit()
+    db.refresh(report)
+    return {
+        "id": report.id,
+        "laporan_id": report.laporan_id,
+        "status_verifikasi": report.status_verifikasi,
+        "message": "Laporan berhasil dikirim dan menunggu verifikasi operator.",
+    }
+
+
+@app.put("/api/reports/{report_id}")
+def update_report(report_id: int, body: dict, db: Session = Depends(get_db)):
+    """Edit an existing citizen report."""
+    report = db.query(CitizenReport).filter(CitizenReport.id == report_id).first()
+    if not report:
+        raise HTTPException(status_code=404, detail="Laporan tidak ditemukan.")
+
+    if body.get("wilayah") is not None:
+        report.wilayah = body["wilayah"]
+    if body.get("lokasi") is not None:
+        report.lokasi = body["lokasi"].strip() or report.wilayah
+    if body.get("kategori") is not None:
+        report.kategori = body["kategori"]
+    if body.get("deskripsi") is not None:
+        desc_val = body["deskripsi"].strip()
+        if not desc_val:
+            raise HTTPException(status_code=400, detail="Deskripsi laporan tidak boleh kosong.")
+        report.deskripsi = desc_val
+    if "foto_url" in body:
+        report.foto_url = body["foto_url"] or None
+    if body.get("created_at"):
+        try:
+            report.created_at = datetime.fromisoformat(str(body["created_at"]).replace("Z", ""))
+        except ValueError:
+            pass
+
+    db.commit()
+    return {"id": report.id, "message": f"Laporan {report.laporan_id} berhasil diperbarui."}
+
+
+@app.delete("/api/reports/{report_id}")
+def delete_report(report_id: int, db: Session = Depends(get_db)):
+    """Delete a citizen report."""
+    report = db.query(CitizenReport).filter(CitizenReport.id == report_id).first()
+    if not report:
+        raise HTTPException(status_code=404, detail="Laporan tidak ditemukan.")
+    db.delete(report)
+    db.commit()
+    return {"id": report_id, "message": "Laporan berhasil dihapus."}
+
+
+@app.patch("/api/reports/{report_id}/verify")
+def verify_report(report_id: int, body: dict, db: Session = Depends(get_db)):
+    """[Operator/Admin] Verify or reject a citizen report."""
+    report = db.query(CitizenReport).filter(CitizenReport.id == report_id).first()
+    if not report:
+        raise HTTPException(status_code=404, detail="Laporan tidak ditemukan.")
+
+    new_status = body.get("status_verifikasi")
+    if new_status not in ("terverifikasi", "ditolak", "menunggu_review"):
+        raise HTTPException(status_code=400, detail="Status verifikasi tidak valid.")
+
+    report.status_verifikasi = new_status
+    report.catatan_operator = (body.get("catatan_operator") or "").strip()
+    report.verified_at = datetime.utcnow() if new_status in ("terverifikasi", "ditolak") else None
+    db.commit()
+    return {
+        "id": report.id,
+        "status_verifikasi": report.status_verifikasi,
+        "catatan_operator": report.catatan_operator,
+        "message": f"Laporan {report.laporan_id} diperbarui menjadi {new_status}.",
+    }
 
 
 # -------------------- HEALTH INDEX --------------------

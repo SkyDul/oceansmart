@@ -52,11 +52,22 @@ export default function SimulatorWidget() {
   const PANEL_W = 340;
   const BTN_SIZE = 60;
 
-  // Position of the widget (top-left coordinates in viewport, aligned with ChatbotWidget right: 2rem)
-  const [pos, setPos] = useState(() => ({
-    x: Math.max(16, (typeof window !== 'undefined' ? window.innerWidth : 1200) - 92),
-    y: Math.max(16, (typeof window !== 'undefined' ? window.innerHeight : 800) - 164),
-  }));
+  // Saved position of the draggable life preserver button
+  const [btnPos, setBtnPos] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('ocean_sim_btn_pos') || 'null');
+      if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') {
+        return saved;
+      }
+    } catch { /* ignore */ }
+    return {
+      x: Math.max(16, (typeof window !== 'undefined' ? window.innerWidth : 1200) - 92),
+      y: Math.max(16, (typeof window !== 'undefined' ? window.innerHeight : 800) - 164),
+    };
+  });
+
+  // Independent position for the open panel so clamping it never overwrites btnPos
+  const [panelPos, setPanelPos] = useState(() => btnPos);
 
   const dragRef = useRef({
     active: false,
@@ -78,16 +89,14 @@ export default function SimulatorWidget() {
     };
   }, []);
 
-  // Re-clamp when opening/closing or resizing window so panel never goes off-screen
   useEffect(() => {
-    setPos(prev => clampPos(prev.x, prev.y, open));
-  }, [open, clampPos]);
-
-  useEffect(() => {
-    const onResize = () => setPos(prev => clampPos(prev.x, prev.y, open));
+    const onResize = () => {
+      setBtnPos(prev => clampPos(prev.x, prev.y, false));
+      setPanelPos(prev => clampPos(prev.x, prev.y, true));
+    };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [open, clampPos]);
+  }, [clampPos]);
 
   const loadSensors = useCallback(async () => {
     try {
@@ -124,7 +133,13 @@ export default function SimulatorWidget() {
       if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
         dragRef.current.moved = true;
       }
-      setPos(clampPos(dragRef.current.origX + dx, dragRef.current.origY + dy, open));
+      const next = clampPos(dragRef.current.origX + dx, dragRef.current.origY + dy, open);
+      if (open) {
+        setPanelPos(next);
+      } else {
+        setBtnPos(next);
+        localStorage.setItem('ocean_sim_btn_pos', JSON.stringify(next));
+      }
     };
 
     const onPointerUp = () => {
@@ -132,8 +147,9 @@ export default function SimulatorWidget() {
       const wasMoved = dragRef.current.moved;
       dragRef.current.active = false;
       setDragging(false);
-      // If it was the closed launcher and user just clicked without dragging, open it
+      // Open panel near the button without overwriting btnPos
       if (!wasMoved && !open) {
+        setPanelPos(clampPos(btnPos.x, btnPos.y, true));
         setOpen(true);
       }
     };
@@ -146,18 +162,19 @@ export default function SimulatorWidget() {
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
     };
-  }, [open, clampPos]);
+  }, [open, clampPos, btnPos]);
 
   if (userRole !== 'pengguna') return null;
 
   const startDrag = (e) => {
     if (e.button !== undefined && e.button !== 0) return;
+    const current = open ? panelPos : btnPos;
     dragRef.current = {
       active: true,
       startX: e.clientX,
       startY: e.clientY,
-      origX: pos.x,
-      origY: pos.y,
+      origX: current.x,
+      origY: current.y,
       moved: false,
     };
     setDragging(true);
@@ -198,8 +215,8 @@ export default function SimulatorWidget() {
         title="Lab Simulasi IoT (Klik untuk buka · Drag untuk pindah posisi)"
         style={{
           position: 'fixed',
-          left: pos.x,
-          top: pos.y,
+          left: btnPos.x,
+          top: btnPos.y,
           width: BTN_SIZE,
           height: BTN_SIZE,
           borderRadius: '50%',
@@ -245,8 +262,8 @@ export default function SimulatorWidget() {
     <div
       style={{
         position: 'fixed',
-        left: pos.x,
-        top: pos.y,
+        left: panelPos.x,
+        top: panelPos.y,
         width: Math.min(PANEL_W, typeof window !== 'undefined' ? window.innerWidth - 24 : PANEL_W),
         maxHeight: '82vh',
         background: 'rgba(255, 255, 255, 0.96)',
@@ -314,10 +331,6 @@ export default function SimulatorWidget() {
 
       {/* Body */}
       <div style={{ padding: '0.95rem', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-        <div style={{ fontSize: '0.72rem', color: '#64748b', lineHeight: 1.4, background: '#f1f5f9', padding: '0.5rem 0.75rem', borderRadius: '0.7rem' }}>
-          Drag header untuk geser posisi · perubahan <strong>live</strong>.
-        </div>
-
         {/* 2x2 Borderless Gradient Anomaly Scenarios */}
         <div>
           <div style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>
